@@ -1,0 +1,251 @@
+# NexaBank — Project Plan
+
+A premium, next-generation digital banking **frontend** built with the latest Angular. It looks and behaves like a commercial fintech product (in the style of Revolut, Monzo and Fi) and is ready for a Java Spring Boot + MySQL backend later.
+
+> **Scope right now:** frontend only. All data is realistic fictional Indian banking data in INR, held in mock services and LocalStorage.
+
+---
+
+## 1. Summary
+
+| Item | Detail |
+|---|---|
+| Product | NexaBank, a retail digital bank for India |
+| Platform | Responsive web app for desktop, tablet and mobile |
+| Framework | Angular 22.3 (latest stable), TypeScript 6 |
+| Architecture | Standalone components, Signals, zoneless, OnPush by default, lazy-loaded routes |
+| Styling | SCSS design tokens, CSS custom properties, glassmorphism, gradients |
+| Icons | Lucide, rendered through our own `<nx-icon>` component |
+| Charts | Hand-built SVG charts (area, bar, donut, sparkline, ring); no chart library |
+| Persistence | LocalStorage (theme, language, onboarding progress, session, banking data) |
+| Backend (later) | Spring Boot REST API + MySQL, plugged in behind the `BankingApi` abstraction |
+
+**Demo login:** `aarav.sharma@nexamail.in` / `Nexa@2026` · OTP `246810`
+
+---
+
+## 2. Design system
+
+The app is designed to look commercially made, not like a student project or an admin template.
+
+- **Colour:** violet → indigo → blue brand gradient, a deep "ink" dark theme and a soft porcelain light theme. Every colour is a CSS variable (`src/styles/_tokens.scss`), so the two themes swap in one place.
+- **Chart palette:** 6 categorical colours led by the brand violet. They pass the colour-blind-safety checks in both themes. Light mode has one contrast warning, so every chart also carries a legend or direct labels.
+- **Typography:** *Manrope* for display numbers and headings, *Inter* for UI text, and tabular figures for every amount.
+- **Surfaces:** layered cards with hairline borders, soft multi-layer shadows, frosted-glass top bar and popovers, and an ambient aurora background.
+- **Motion:**
+  - page view transitions and staggered section entrances
+  - count-up balances and line-drawing charts
+  - spring toggles, 3D card tilt with glare, and a circular theme reveal that spreads from the toggle
+  - all motion respects `prefers-reduced-motion`
+- **Components** (global classes): buttons (primary/secondary/outline/ghost/tint/danger), inputs, selects, range sliders, switches, checkboxes, segmented controls, tabs, chips, badges, callouts, numbered steps, skeleton loaders, empty states and tooltips.
+- **Privacy mode:** one tap blurs every amount in the app, and the setting is remembered.
+
+---
+
+## 3. Architecture
+
+```
+src/
+├─ styles/                 design tokens, base, global components
+├─ app/
+│  ├─ core/
+│  │  ├─ api/              BankingApi (contract) + MockBankingApi (LocalStorage)
+│  │  ├─ data/             seed data, categories, bill providers, IFSC banks
+│  │  ├─ models/           domain models / DTOs
+│  │  ├─ services/         BankStore (signals), Auth, Theme, I18n, Onboarding, Toast, Storage, insights
+│  │  └─ guards/           authGuard, guestGuard
+│  ├─ shared/
+│  │  ├─ ui/               icon, logo, money, modal, toasts, avatar, bank-card
+│  │  ├─ charts/           area, bar, donut, sparkline, progress ring
+│  │  ├─ pipes/            inr, mask, ago
+│  │  └─ directives/       tooltip, click-outside
+│  ├─ layout/              app shell: sidebar, top bar, mobile bottom nav, command palette, tour
+│  └─ features/            one folder per page (lazy-loaded)
+```
+
+**Data flow:** Component → `BankStore` (signals + computed) → `BankingApi` → `MockBankingApi` today, `HttpBankingApi` later.
+
+Components never touch LocalStorage or HTTP directly. To switch to the real backend you change one provider line in `app.config.ts`.
+
+---
+
+## 4. Phases
+
+Status: ✅ done · 🔄 in progress · ⏳ planned
+
+### Phase 0 — Project foundation ✅
+- Scaffold Angular 22 with SCSS, routing, strict TypeScript and zoneless change detection.
+- Folder structure, component prefix `nx`, larger style budgets.
+- Fonts, favicon, and a theme set before first paint so there is no flash of the wrong theme.
+
+**Done when:** the app builds and the folder structure is in place.
+
+### Phase 1 — Design system & core services ✅
+- Design tokens (light and dark), base styles, keyframes, global components.
+- Validated chart palette.
+- Services:
+  - `StorageService` with persisted signals
+  - `ThemeService`: light / dark / system, with an animated switch
+  - `I18nService`: English and हिन्दी, with a `t` pipe
+  - `ToastService`
+  - `AuthService`: mock login with an OTP step, and registration
+  - `OnboardingService`: welcome flow, spotlight tour, checklist
+  - `BankStore`: all banking state and derived figures
+- Banking API contract plus a mock implementation with realistic latency.
+- Seed data generator: 6 months of transactions (salary, rent, SIPs, Swiggy, Zepto, Uber, bills, and so on).
+
+**Done when:** theme, language and onboarding progress survive a page reload.
+
+### Phase 2 — Shared UI kit ✅
+- `nx-icon`, `nx-logo`, `nx-money` (count-up, privacy blur, smaller paise), `nx-modal` (focus handling, Esc to close, bottom sheet on mobile), toasts, `nx-avatar`.
+- `nx-bank-card`: realistic card with chip, network mark, 3D tilt, glare, flip to back, and frozen state.
+- Charts: area/line with crosshair tooltip, grouped bars, donut, sparkline, progress ring.
+- Pipes `inr` (Indian grouping, lakh/crore compact form), `mask`, `ago`; directives `nxTooltip`, `nxClickOutside`.
+
+**Done when:** every component works in both themes and at every screen size.
+
+### Phase 3 — Public screens 🔄
+- **Landing page:**
+  - hero with a floating card stack and live-looking app preview
+  - feature sections and a security section
+  - testimonials, pricing tiers, FAQ and footer
+- **Login:** email and password, show/hide password, "use demo account", OTP step with auto-advancing 6-box input, error states.
+- **Register:** 4 steps (personal details → contact → OTP → password with a strength meter) with live validation and a success screen.
+
+**Done when:** a new user can register, log in and land on the dashboard.
+
+### Phase 4 — App shell & navigation 🔄
+- Sidebar: grouped navigation, collapsible to an icon rail, promo card.
+- Top bar: page title, search, notifications dropdown, theme toggle, language menu, profile menu.
+- Mobile: bottom tab bar plus a "More" drawer.
+- Command palette (Ctrl + K): search pages, transactions and help articles.
+- Skeleton loading while data loads; route view transitions.
+
+**Done when:** navigation works on desktop, tablet (icon rail) and mobile (bottom bar).
+
+### Phase 5 — Dashboard 🔄
+- Greeting and a hero balance card (aurora gradient, count-up, privacy toggle, monthly change).
+- Quick actions: send, UPI, scan QR, pay bills, add money, cards.
+- Income / expense / savings stat tiles with sparklines.
+- Cash-flow chart (3 or 6 months) and spending-by-category donut with legend.
+- Recent transactions, upcoming bills, credit card summary, savings goals.
+- Getting-started checklist and a Nexa AI insight card.
+
+**Done when:** every widget is driven by the store and updates after a transfer or payment.
+
+### Phase 6 — Money movement ⏳
+- **Accounts:** account switcher, details (account number shown on request, copy, IFSC tooltip), statements downloadable as CSV, full transaction list with search and filters, transaction detail and receipt, Fixed Deposit view.
+- **Transfers:** guided 5-step flow (recipient → amount and mode → review → authenticate → success receipt), add-payee form with IFSC lookup, an IMPS/NEFT/RTGS explainer with limits and timings, and validation including insufficient-balance errors.
+- **UPI:** UPI ID and QR, pay to UPI ID or contact, mock QR scanner, request money, UPI PIN pad, UPI Lite, recent UPI activity.
+- **Bill payments:** category grid, saved billers with due/overdue status, fetch bill → pay flow, AutoPay toggles, add-biller flow, mobile recharge.
+
+**Done when:** each flow changes balances, adds transactions and notifications, and shows a receipt.
+
+### Phase 7 — Cards & savings ⏳
+- **Cards:**
+  - card carousel; reveal number and CVV after confirmation; flip
+  - freeze / unfreeze; usage controls (online, international, contactless, ATM)
+  - daily limit slider; credit usage ring; bill due date and reward points
+  - block a lost card; pay the card bill
+- **Savings & goals:** total saved, goal cards with progress rings, add money to a goal, create / edit / delete goals, round-up auto-save rules, FD calculator with sliders, and "Open FD".
+
+**Done when:** card settings persist and goal contributions move real (mock) money.
+
+### Phase 8 — Analytics & Nexa AI ⏳
+- **Analytics:** period switch; income vs expense bars; category donut; this month's spending pace against last month; top merchants; editable budgets per category with progress; written insights.
+- **Nexa AI assistant:**
+  - chat interface with suggestion chips and a typing indicator
+  - streamed responses built from the user's real (mock) data: spending, bills, balances, tips, how-tos
+  - responses include action buttons that open the relevant page
+
+**Done when:** charts respond to period changes and the assistant answers at least 10 question types.
+
+### Phase 9 — Onboarding, Help Center & Settings ⏳
+- **First-time onboarding:** welcome flow (intro → theme → language → offer the tour), a spotlight product tour with 7 steps that resumes if interrupted, and an auto-completing getting-started checklist.
+- **Help Center:**
+  - searchable FAQs by category
+  - step-by-step guides with numbered instructions
+  - contact options (chat, call, email), a support-ticket form and a "report fraud" card
+  - a button to restart the tour
+- **Contextual help:** tooltips on banking terms (IFSC, IMPS, NEFT, RTGS, MPIN, CVV, and so on).
+- **Settings / profile:** profile editing, appearance (theme cards), language, notification preferences, security (MPIN, 2FA, biometric, logged-in devices), privacy mode, reset onboarding, reset demo data.
+
+**Done when:** a brand-new user is guided from login to their first transfer without outside help.
+
+### Phase 10 — Quality, responsiveness & polish ⏳
+- Screenshot check of every page in light and dark at 1440, 1024, 768 and 390 px.
+- Click-through check of every major button and interaction.
+- Accessibility: focus rings, labels, keyboard navigation, reduced motion, contrast.
+- Production build with no errors, within budget, and lazy chunks per feature.
+
+**Done when:** a clean `ng build`, no console errors, and every page checked visually.
+
+### Phase 11 — Backend integration (future) ⏳
+See section 6.
+
+---
+
+## 5. Pages & routes
+
+| Route | Page | Guard |
+|---|---|---|
+| `/` | Landing | — |
+| `/login`, `/register` | Authentication | guest |
+| `/app/dashboard` | Dashboard | auth |
+| `/app/accounts` | Accounts & statements | auth |
+| `/app/transfers` | Guided money transfer | auth |
+| `/app/upi` | UPI payments | auth |
+| `/app/bills` | Bill payments & recharges | auth |
+| `/app/cards` | Cards & controls | auth |
+| `/app/savings` | Savings goals & FDs | auth |
+| `/app/analytics` | Spending analytics | auth |
+| `/app/assistant` | Nexa AI assistant | auth |
+| `/app/help` | Help Center | auth |
+| `/app/settings` | Profile & settings | auth |
+| `**` | 404 | — |
+
+---
+
+## 6. Backend integration plan (Spring Boot + MySQL)
+
+### 6.1 Swap-in strategy
+1. Create `HttpBankingApi extends BankingApi`, using `HttpClient`.
+2. In `app.config.ts`, replace `{ provide: BankingApi, useClass: MockBankingApi }` with `HttpBankingApi`.
+3. Replace the mock `AuthService` calls with `/api/v1/auth/*` and add a JWT interceptor.
+
+### 6.2 REST endpoints (proposed)
+| Method | Endpoint | Maps to |
+|---|---|---|
+| POST | `/api/v1/auth/login` → `/auth/otp/verify` | `verifyCredentials`, `completeLogin` |
+| POST | `/api/v1/auth/register` | `register` |
+| GET | `/api/v1/me/snapshot` | `getSnapshot` |
+| GET | `/api/v1/accounts/{id}/transactions?from&to&page` | transaction list |
+| POST | `/api/v1/transfers` | `transfer` |
+| POST | `/api/v1/payees` / PUT `/{id}` | `savePayee` |
+| POST | `/api/v1/bills/{billerId}/pay` | `payBill` |
+| POST/PUT | `/api/v1/billers` | `saveBiller` |
+| PATCH | `/api/v1/cards/{id}` | `updateCard` |
+| CRUD | `/api/v1/goals`, POST `/goals/{id}/fund` | goals |
+| POST | `/api/v1/deposits` | `openFixedDeposit` |
+| PUT | `/api/v1/me/profile`, `/me/budgets` | profile, budgets |
+| GET/PATCH | `/api/v1/notifications` | notifications |
+
+### 6.3 MySQL tables (proposed)
+`users`, `accounts`, `transactions`, `payees`, `cards`, `card_controls`, `billers`, `bill_payments`, `savings_goals`, `fixed_deposits`, `notifications`, `budgets`, `user_preferences` (theme, language, onboarding state), `audit_log`.
+
+Use `DECIMAL(15,2)` for all money columns. Write transfers in a single transaction with row-level locking on the debited account.
+
+---
+
+## 7. How to run
+
+```bash
+npm install
+npm start          # http://localhost:4200
+npm run build      # production build → dist/
+```
+
+## 8. Assumptions
+- All people, account numbers, IFSC codes and references are fictional. Merchant names appear only to make the data look realistic.
+- A newly registered user sees the demo dataset under their own name, so every screen has data to show.
+- Translations cover navigation, the dashboard and common actions in English and Hindi. Longer content stays in English for now.

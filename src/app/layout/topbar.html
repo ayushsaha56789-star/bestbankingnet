@@ -1,0 +1,122 @@
+<header class="tb">
+  @if (layout.isMobile()) {
+    <button class="icon-btn" (click)="layout.drawerOpen.set(true)" aria-label="Open menu"><nx-icon name="menu" [size]="20" /></button>
+  }
+
+  <div class="title grow">
+    <h1>{{ titleKey() | t }}</h1>
+    @if (!layout.isMobile()) {
+      <p>{{ today }}</p>
+    }
+  </div>
+
+  <button class="search" data-tour="search" (click)="layout.paletteOpen.set(true)" aria-label="Search (Ctrl+K)">
+    <nx-icon name="search" [size]="18" />
+    <span class="search-label">{{ 'common.search' | t }}</span>
+    <span class="keys"><kbd class="kbd">{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd class="kbd">K</kbd></span>
+  </button>
+
+  <div class="actions">
+    <!-- Language -->
+    <div class="anchor hide-sm" (nxClickOutside)="close('language')">
+      <button class="icon-btn" (click)="toggle('language')" [class.on]="menu() === 'language'" [nxTooltip]="menu() ? '' : ('common.language' | t)" tooltipPlacement="bottom" aria-haspopup="menu" [attr.aria-expanded]="menu() === 'language'">
+        <nx-icon name="languages" [size]="19" />
+      </button>
+      @if (menu() === 'language') {
+        <div class="pop pop-sm" role="menu" animate.enter="pop-in" animate.leave="pop-out">
+          <p class="pop-label">{{ 'common.language' | t }}</p>
+          @for (l of languages; track l.code) {
+            <button class="mi" role="menuitemradio" [attr.aria-checked]="i18n.lang() === l.code" (click)="setLang(l.code)">
+              <span class="lang-code">{{ l.code.toUpperCase() }}</span>
+              <span class="grow"><b>{{ l.native }}</b><small>{{ l.label }}</small></span>
+              @if (i18n.lang() === l.code) {
+                <nx-icon name="check" [size]="17" class="brand-ink" />
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Theme -->
+    <button class="icon-btn theme-btn" (click)="toggleTheme($event)" [nxTooltip]="theme.isDark() ? 'Light mode' : 'Dark mode'" tooltipPlacement="bottom">
+      <span class="swap" [class.dark]="theme.isDark()">
+        <nx-icon name="sun" [size]="19" />
+        <nx-icon name="moon" [size]="19" />
+      </span>
+    </button>
+
+    <!-- Notifications -->
+    <div class="anchor" (nxClickOutside)="close('notifications')">
+      <button class="icon-btn" data-tour="notifications" (click)="toggle('notifications')" [class.on]="menu() === 'notifications'" [nxTooltip]="menu() ? '' : ('common.notifications' | t)" tooltipPlacement="bottom" aria-haspopup="dialog" [attr.aria-expanded]="menu() === 'notifications'">
+        <nx-icon name="bell" [size]="19" />
+        @if (store.unreadCount()) {
+          <span class="count">{{ store.unreadCount() > 9 ? '9+' : store.unreadCount() }}</span>
+        }
+      </button>
+      @if (menu() === 'notifications') {
+        <div class="pop pop-lg" role="dialog" aria-label="Notifications" animate.enter="pop-in" animate.leave="pop-out">
+          <div class="pop-head">
+            <div>
+              <h3>{{ 'common.notifications' | t }}</h3>
+              <small class="muted">{{ store.unreadCount() ? store.unreadCount() + ' unread' : 'You’re all caught up' }}</small>
+            </div>
+            <button class="link-btn" (click)="markAll()" [disabled]="!store.unreadCount()"><nx-icon name="check-check" [size]="16" /> {{ 'common.markAllRead' | t }}</button>
+          </div>
+          <div class="n-list">
+            @for (n of recent(); track n.id) {
+              <button class="n-item" [class.unread]="!n.read" (click)="openNotification(n)">
+                <span class="icon-tile sm" [attr.data-tone]="kinds[n.kind].tone"><nx-icon [name]="kinds[n.kind].icon" [size]="17" /></span>
+                <span class="grow n-body">
+                  <b>{{ n.title }}</b>
+                  <span>{{ n.body }}</span>
+                  <small>{{ n.time | ago }}</small>
+                </span>
+                @if (!n.read) {
+                  <span class="dot brand" aria-label="Unread"></span>
+                }
+              </button>
+            } @empty {
+              <div class="empty sm"><nx-icon name="inbox" [size]="28" /><p>No notifications yet</p></div>
+            }
+          </div>
+          <a class="pop-foot" routerLink="/app/settings" fragment="notifications" (click)="menu.set(null)">Notification preferences <nx-icon name="chevron-right" [size]="16" /></a>
+        </div>
+      }
+    </div>
+
+    <!-- Profile -->
+    <div class="anchor" (nxClickOutside)="close('profile')">
+      <button class="me" (click)="toggle('profile')" [class.on]="menu() === 'profile'" aria-haspopup="menu" [attr.aria-expanded]="menu() === 'profile'" aria-label="Profile menu">
+        <nx-avatar [name]="displayName()" [size]="36" />
+        @if (!layout.isMobile()) {
+          <nx-icon name="chevron-down" [size]="16" class="chev" />
+        }
+      </button>
+      @if (menu() === 'profile') {
+        <div class="pop pop-md" role="menu" animate.enter="pop-in" animate.leave="pop-out">
+          <div class="who">
+            <nx-avatar [name]="displayName()" [size]="48" />
+            <div class="grow truncate">
+              <b class="truncate">{{ displayName() }}</b>
+              <small class="truncate">{{ store.profile()?.email ?? auth.session()?.email }}</small>
+              <span class="badge brand"><nx-icon name="crown" [size]="12" /> {{ store.profile()?.tier ?? 'Premier' }}</span>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <a class="mi" role="menuitem" routerLink="/app/settings" (click)="menu.set(null)"><nx-icon name="user-round" [size]="18" /><span class="grow">{{ 'common.profile' | t }} &amp; settings</span></a>
+          <button class="mi" role="menuitemcheckbox" [attr.aria-checked]="store.privacy()" (click)="togglePrivacy()">
+            <nx-icon [name]="store.privacy() ? 'eye-off' : 'eye'" [size]="18" />
+            <span class="grow">Hide balances</span>
+            <span class="mini-switch" [class.on]="store.privacy()"></span>
+          </button>
+          <button class="mi" role="menuitem" (click)="tour()"><nx-icon name="compass" [size]="18" /><span class="grow">{{ 'common.tour' | t }}</span></button>
+          <a class="mi" role="menuitem" routerLink="/app/help" (click)="menu.set(null)"><nx-icon name="life-buoy" [size]="18" /><span class="grow">{{ 'nav.help' | t }}</span></a>
+          <button class="mi show-sm" role="menuitem" (click)="setLang(i18n.lang() === 'en' ? 'hi' : 'en')"><nx-icon name="languages" [size]="18" /><span class="grow">{{ i18n.lang() === 'en' ? 'हिन्दी में देखें' : 'View in English' }}</span></button>
+          <div class="sep"></div>
+          <button class="mi danger" role="menuitem" (click)="logout()"><nx-icon name="log-out" [size]="18" /><span class="grow">{{ 'common.logout' | t }}</span></button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

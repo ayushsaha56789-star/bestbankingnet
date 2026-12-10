@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>NexaBank — Project Plan &amp; Phase Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #14152b; --ink-2: #4b4e6d; --ink-3: #7c7f9c;
+    --line: #e5e6f0; --soft: #f5f5fb; --brand: #6a4ce2; --brand-2: #3b6ef0;
+    --pos: #079b77; --pos-t: #e3f6f0; --warn: #b77900; --warn-t: #fdf3dc; --plan: #6b6f8c; --plan-t: #eef0f6;
+    --grad: linear-gradient(120deg, #7c4dff 0%, #5b5bf0 45%, #2f80ed 100%);
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 400 9.6pt/1.5 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--ink); }
+  h1, h2, h3, h4 { font-family: Manrope, Inter, 'Segoe UI', sans-serif; letter-spacing: -0.015em; margin: 0; }
+  h2 { font-size: 18pt; font-weight: 800; margin-bottom: 4mm; }
+  h3 { font-size: 12pt; font-weight: 700; margin: 5mm 0 2.5mm; }
+  h4 { font-size: 10pt; font-weight: 700; margin: 3.5mm 0 1.5mm; color: var(--ink); }
+  p { margin: 0 0 2.5mm; color: var(--ink-2); }
+  ul { margin: 0 0 2mm; padding-left: 4.5mm; color: var(--ink-2); }
+  li { margin: 0.6mm 0; }
+  code { font: 500 8.6pt/1.4 'Cascadia Mono', Consolas, monospace; background: var(--soft); border: 1px solid var(--line); padding: 0.2mm 1.2mm; border-radius: 1.2mm; color: #3a2f8f; }
+  b, strong { color: var(--ink); font-weight: 600; }
+  .section { break-before: page; }
+  .eyebrow { font: 700 7.5pt/1 Inter, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); margin-bottom: 2.5mm; }
+  .lead { font-size: 10pt; color: var(--ink-2); max-width: 165mm; margin-bottom: 5mm; }
+
+  /* Cover */
+  .cover { height: 297mm; position: relative; overflow: hidden; color: #fff; background: #0c0b1d; padding: 24mm 20mm; display: flex; flex-direction: column; }
+  .cover::before { content: ''; position: absolute; inset: -30% -20% auto auto; width: 170mm; height: 170mm; border-radius: 50%; background: radial-gradient(circle, rgba(124,77,255,.75), transparent 65%); filter: blur(10mm); }
+  .cover::after { content: ''; position: absolute; left: -40mm; bottom: -50mm; width: 180mm; height: 180mm; border-radius: 50%; background: radial-gradient(circle, rgba(47,128,237,.55), transparent 65%); filter: blur(12mm); }
+  .cover > * { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 3.5mm; font: 800 15pt Manrope, sans-serif; }
+  .logo { width: 11mm; height: 11mm; border-radius: 3.2mm; background: var(--grad); display: grid; place-items: center; box-shadow: 0 4mm 10mm -3mm rgba(124,77,255,.8), inset 0 0.4mm 0 rgba(255,255,255,.35); }
+  .cover h1 { font-size: 38pt; font-weight: 800; line-height: 1.05; margin: 52mm 0 6mm; letter-spacing: -0.03em; }
+  .cover h1 span { color: #b8a6ff; }
+  .cover .sub { font-size: 12.5pt; color: rgba(255,255,255,.75); max-width: 140mm; line-height: 1.55; }
+  .cover-stats { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .cover-stat { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); border-radius: 4mm; padding: 4.5mm; }
+  .cover-stat .k { font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .cover-stat .v { font: 800 17pt Manrope, sans-serif; margin-top: 1.5mm; }
+  .cover-progress { margin-top: 6mm; }
+  .bar { height: 2.2mm; border-radius: 2mm; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #a78bfa, #60a5fa); border-radius: 2mm; }
+  .cover-meta { display: flex; justify-content: space-between; margin-top: 3mm; font-size: 8.5pt; color: rgba(255,255,255,.6); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9pt; margin: 2mm 0 4mm; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; }
+  th { text-align: left; font: 700 7.5pt Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); background: var(--soft); padding: 2.4mm 3mm; border-bottom: 1px solid var(--line); }
+  td { padding: 1.7mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  tr { break-inside: avoid; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 1.2mm; font: 600 7.5pt/1 Inter, sans-serif; padding: 1.2mm 2.2mm; border-radius: 10mm; white-space: nowrap; }
+  .badge::before { content: ''; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: currentColor; }
+  .done { color: var(--pos); background: var(--pos-t); }
+  .wip { color: var(--warn); background: var(--warn-t); }
+  .todo { color: var(--plan); background: var(--plan-t); }
+
+  /* Grid cards */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .card { border: 1px solid var(--line); border-radius: 3.5mm; padding: 4mm 4.5mm; break-inside: avoid; background: #fff; }
+  .card h4 { margin-top: 0; }
+  .card p, .card ul { font-size: 9pt; margin-bottom: 0; }
+  .compact .card { padding: 2.8mm 3.5mm; }
+  .compact .card p, .compact .card ul { font-size: 8.4pt; line-height: 1.45; }
+  .compact .card li { margin: 0.2mm 0; }
+  .swatches { display: flex; gap: 2mm; margin: 2mm 0; }
+  .sw { flex: 1; height: 9mm; border-radius: 2mm; position: relative; }
+  .sw small { position: absolute; bottom: -4mm; left: 0; font-size: 6.5pt; color: var(--ink-3); }
+
+  /* Roadmap */
+  .roadmap { display: grid; gap: 2mm; margin-top: 3mm; }
+  .rm { display: grid; grid-template-columns: 13mm 1fr 28mm; gap: 3mm; align-items: center; border: 1px solid var(--line); border-radius: 3mm; padding: 2.6mm 3.5mm; break-inside: avoid; }
+  .rm .n { width: 10mm; height: 10mm; border-radius: 2.6mm; display: grid; place-items: center; font: 800 10pt Manrope, sans-serif; color: #fff; background: var(--grad); }
+  .rm.is-todo .n { background: #c9cbdc; }
+  .rm.is-wip .n { background: linear-gradient(120deg, #f2a600, #f47230); }
+  .rm .t { font: 700 10pt Manrope, sans-serif; }
+  .rm .d { font-size: 8.5pt; color: var(--ink-3); }
+  .rm .badge { justify-self: end; }
+
+  /* Phase blocks */
+  .phase { border: 1px solid var(--line); border-radius: 4mm; margin: 0 0 5mm; overflow: hidden; break-inside: avoid; }
+  .phase-head { display: flex; align-items: center; gap: 4mm; padding: 4mm 5mm; background: linear-gradient(120deg, rgba(124,77,255,.07), rgba(47,128,237,.05)); border-bottom: 1px solid var(--line); break-inside: avoid; break-after: avoid; }
+  .phase-num { width: 13mm; height: 13mm; flex: none; border-radius: 3.4mm; display: grid; place-items: center; color: #fff; font: 800 13pt Manrope, sans-serif; background: var(--grad); box-shadow: 0 2mm 5mm -2mm rgba(91,91,240,.6); }
+  .phase.is-todo .phase-num { background: #b8bbd0; box-shadow: none; }
+  .phase.is-wip .phase-num { background: linear-gradient(120deg, #f2a600, #f47230); }
+  .phase-head h3 { margin: 0; font-size: 13pt; }
+  .phase-head .goal { font-size: 9pt; color: var(--ink-3); margin-top: 0.6mm; }
+  .phase-head .badge { margin-left: auto; }
+  .phase-body { padding: 3.5mm 5mm 4.5mm; }
+  .phase-body .cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6mm; }
+  .tasks { list-style: none; padding: 0; margin: 0; }
+  .tasks li { position: relative; padding-left: 6mm; margin: 1.2mm 0; font-size: 9pt; color: var(--ink-2); break-inside: avoid; }
+  .tasks li::before { content: ''; position: absolute; left: 0; top: 0.9mm; width: 3.4mm; height: 3.4mm; border-radius: 1mm; border: 1.3px solid #c2c4d6; background: #fff; }
+  .tasks li.ok::before { border-color: var(--pos); background: var(--pos) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/2.6mm no-repeat; }
+  .tasks li b { font-weight: 600; }
+  .side h4 { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-top: 0; }
+  .side .box { background: var(--soft); border-radius: 3mm; padding: 3mm 3.5mm; margin-bottom: 3mm; font-size: 8.8pt; color: var(--ink-2); break-inside: avoid; }
+  .side .box ul { font-size: 8.8pt; margin: 0; }
+  .done-when { border-left: 2.5px solid var(--brand); background: rgba(106,76,226,.06); }
+  .done-when b { display: block; color: var(--brand); font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1mm; }
+
+  pre.tree { font: 500 8.3pt/1.5 'Cascadia Mono', Consolas, monospace; background: #0f1024; color: #d6d8f5; padding: 4mm 5mm; border-radius: 3.5mm; margin: 2mm 0 4mm; white-space: pre; break-inside: avoid; }
+  pre.tree .c { color: #8b8fb8; }
+  .flow { display: flex; align-items: center; gap: 2mm; margin: 3mm 0 5mm; flex-wrap: wrap; }
+  .flow .node { border: 1px solid var(--line); border-radius: 2.5mm; padding: 2.5mm 3.5mm; font: 600 8.8pt Inter, sans-serif; background: #fff; box-shadow: 0 1mm 3mm -1.5mm rgba(20,21,43,.12); }
+  .flow .node small { display: block; font-weight: 400; color: var(--ink-3); font-size: 7.5pt; }
+  .flow .node.hl { background: var(--grad); color: #fff; border-color: transparent; }
+  .flow .node.hl small { color: rgba(255,255,255,.8); }
+  .flow .arr { color: var(--ink-3); font-size: 12pt; }
+  .callout { border: 1px solid #d9d2fb; background: #f6f3ff; border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 3mm 0 4mm; font-size: 9pt; color: var(--ink-2); break-inside: avoid; }
+  .callout b { color: #4b33b8; }
+  .foot { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid var(--line); font-size: 8pt; color: var(--ink-3); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ COVER ═════════════ -->
+<section class="cover">
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18V6l12 12V6"/></svg></div>
+    NexaBank
+  </div>
+  <h1>Project Plan &amp;<br /><span>Phase Breakdown</span></h1>
+  <p class="sub">A premium, next-generation digital banking frontend built with the latest Angular. This document covers the full project and exactly what will be done in each of its 12 phases, from the foundation to Spring Boot + MySQL backend integration.</p>
+
+  <div class="cover-stats">
+    <div class="cover-stat"><div class="k">Phases</div><div class="v">12</div></div>
+    <div class="cover-stat"><div class="k">Completed</div><div class="v">3</div></div>
+    <div class="cover-stat"><div class="k">In progress</div><div class="v">3</div></div>
+    <div class="cover-stat"><div class="k">Screens</div><div class="v">15</div></div>
+  </div>
+  <div class="cover-progress">
+    <div class="bar"><span style="width: 25%"></span></div>
+    <div class="cover-meta"><span>Overall progress · 3 of 12 phases complete (25%)</span><span>Version 1.0 · 10 December 2026</span></div>
+  </div>
+</section>
+
+<!-- ═════════════ 1. OVERVIEW ═════════════ -->
+<section class="section">
+  <div class="eyebrow">01 · Overview</div>
+  <h2>What we are building</h2>
+  <p class="lead"><b>NexaBank</b> is a retail digital bank for India, built in the style of modern fintech apps such as Revolut, Monzo and Fi. It must look and feel like a commercial product: premium visuals, smooth motion, and every button working. The current scope is the <b>frontend only</b>, with realistic fictional Indian data in INR. It is structured so that a Java Spring Boot + MySQL backend can be connected later without rewriting the UI.</p>
+
+  <table>
+    <tr><th style="width:32%">Item</th><th>Detail</th></tr>
+    <tr><td>Product</td><td>NexaBank — retail digital banking web app for Indian customers</td></tr>
+    <tr><td>Platform</td><td>Responsive web app: desktop (1440px+), laptop, tablet (768px) and mobile (390px)</td></tr>
+    <tr><td>Framework</td><td>Angular 22.3 (latest stable) with TypeScript 6</td></tr>
+    <tr><td>Architecture</td><td>Standalone components, Signals, zoneless change detection, OnPush by default, lazy-loaded routes</td></tr>
+    <tr><td>Styling</td><td>SCSS design tokens, CSS custom properties, glassmorphism, gradients, light and dark themes</td></tr>
+    <tr><td>Icons &amp; charts</td><td>Lucide icons through our own <code>&lt;nx-icon&gt;</code>; hand-built SVG charts (no chart library)</td></tr>
+    <tr><td>Data &amp; persistence</td><td>Mock banking API with realistic latency; theme, language, onboarding progress, session and banking data saved in LocalStorage</td></tr>
+    <tr><td>Backend (later)</td><td>Spring Boot REST API + MySQL, plugged in behind the <code>BankingApi</code> abstraction</td></tr>
+    <tr><td>Demo login</td><td><code>aarav.sharma@nexamail.in</code> · password <code>Nexa@2026</code> · OTP <code>246810</code></td></tr>
+  </table>
+
+  <h3>Goals</h3>
+  <div class="grid3 compact">
+    <div class="card"><h4>Premium look</h4><p>Looks commercially designed, not like a student project or an admin template. Glass surfaces, gradients and refined typography.</p></div>
+    <div class="card"><h4>Everything works</h4><p>Every button, form and flow does something real: balances change, transactions appear and receipts are shown.</p></div>
+    <div class="card"><h4>Easy for first-time users</h4><p>Welcome flow, guided tour, checklist, tooltips on banking terms, guided transfers, FAQs and a Help Center.</p></div>
+    <div class="card"><h4>Fast &amp; modern code</h4><p>Signals, standalone components, lazy routes, zoneless change detection and a clean separation of layers.</p></div>
+    <div class="card"><h4>Backend-ready</h4><p>Models mirror Spring Boot DTOs. Swapping the mock API for the HTTP API is a one-line change.</p></div>
+    <div class="card"><h4>Accessible</h4><p>Keyboard support, focus rings, labels, contrast checks and reduced-motion support.</p></div>
+  </div>
+
+</section>
+
+<!-- ═════════════ 2. DESIGN & ARCHITECTURE ═════════════ -->
+<section class="section">
+  <div class="eyebrow">02 · Design system</div>
+  <h2>Visual design</h2>
+  <p class="lead">The design system lives in <code>src/styles/</code>. Every colour, radius, shadow and easing is a CSS variable, so light and dark themes switch from one place and every screen stays consistent.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Brand &amp; surfaces</h4>
+      <div class="swatches">
+        <div class="sw" style="background:linear-gradient(120deg,#7c4dff,#5b5bf0,#2f80ed)"><small>Brand gradient</small></div>
+        <div class="sw" style="background:#f4f5fb;border:1px solid #e5e6f0"><small>Light bg</small></div>
+        <div class="sw" style="background:#07070d"><small>Dark bg</small></div>
+        <div class="sw" style="background:#12131d"><small>Dark surface</small></div>
+      </div>
+      <p style="margin-top:6mm">Violet → indigo → blue brand gradient, a soft porcelain light theme and a deep "ink" dark theme. Extra gradients: aurora, gold, mint, sunset, ocean.</p>
+    </div>
+    <div class="card">
+      <h4>Chart palette (checked for colour blindness)</h4>
+      <div class="swatches">
+        <div class="sw" style="background:#6a4ce2"><small>1</small></div><div class="sw" style="background:#f47230"><small>2</small></div><div class="sw" style="background:#00b894"><small>3</small></div><div class="sw" style="background:#f2a600"><small>4</small></div><div class="sw" style="background:#ee7fac"><small>5</small></div><div class="sw" style="background:#257de0"><small>6</small></div>
+      </div>
+      <p style="margin-top:6mm">Six categorical colours in a fixed order, each tuned separately for dark mode. Every chart with 2+ series has a legend and hover tooltips, so no information depends on colour alone.</p>
+    </div>
+    <div class="card"><h4>Typography</h4><p><b>Manrope</b> for headings and large numbers; <b>Inter</b> for interface text; tabular figures for every amount so columns of numbers line up.</p></div>
+    <div class="card"><h4>Motion</h4><p>Page view transitions, staggered entrances, count-up balances, line-drawing charts, spring toggles, 3D card tilt with glare, and a circular theme reveal. All motion turns off under "reduce motion".</p></div>
+    <div class="card"><h4>Component library</h4><p>Buttons (6 variants), inputs, selects, range sliders, switches, checkboxes, segmented controls, tabs, chips, badges, callouts, numbered steps, skeletons, empty states, tooltips, modals and toasts.</p></div>
+    <div class="card"><h4>Privacy mode</h4><p>One tap blurs every amount across the app — useful in public places. The setting is remembered between visits.</p></div>
+  </div>
+
+</section>
+<section class="section">
+  <div class="eyebrow">03 · Scope &amp; architecture</div>
+  <h2>Scope</h2>
+  <div class="grid2 compact" style="margin-bottom:7mm">
+    <div class="card"><h4 style="color:var(--pos)">In scope</h4><ul>
+      <li>Landing, login (with OTP), registration</li>
+      <li>Dashboard, accounts, transfers, UPI, bills, cards, savings, analytics</li>
+      <li>Nexa AI assistant, Help Center, settings</li>
+      <li>Light / dark mode, English / Hindi, responsive layout</li>
+      <li>Onboarding: welcome flow, tour, checklist, tooltips</li>
+    </ul></div>
+    <div class="card"><h4 style="color:var(--neg, #d43c57)">Out of scope (for now)</h4><ul>
+      <li>Real money movement and real bank integrations</li>
+      <li>Real authentication, KYC and payment gateways</li>
+      <li>Backend server and database (planned for Phase 11)</li>
+      <li>Native mobile apps</li>
+    </ul></div>
+  </div>
+  <h2>How the code is organised</h2>
+  <pre class="tree">src/
+├─ styles/                <span class="c">design tokens, base styles, global components</span>
+└─ app/
+   ├─ core/
+   │  ├─ api/             <span class="c">BankingApi contract + MockBankingApi (LocalStorage)</span>
+   │  ├─ data/            <span class="c">seed data, categories, bill providers, IFSC banks</span>
+   │  ├─ models/          <span class="c">domain models (mirror Spring Boot DTOs)</span>
+   │  ├─ services/        <span class="c">BankStore, Auth, Theme, I18n, Onboarding, Toast, Storage</span>
+   │  └─ guards/          <span class="c">authGuard, guestGuard</span>
+   ├─ shared/
+   │  ├─ ui/              <span class="c">icon, logo, money, modal, toasts, avatar, bank-card</span>
+   │  ├─ charts/          <span class="c">area, bar, donut, sparkline, progress ring</span>
+   │  ├─ pipes/           <span class="c">inr, mask, ago</span>
+   │  └─ directives/      <span class="c">tooltip, click-outside</span>
+   ├─ layout/             <span class="c">app shell: sidebar, top bar, bottom nav, command palette, tour</span>
+   └─ features/           <span class="c">one lazy-loaded folder per page</span></pre>
+
+  <h4>Data flow</h4>
+  <div class="flow">
+    <div class="node">Component<small>reads signals</small></div><span class="arr">→</span>
+    <div class="node hl">BankStore<small>signals + computed</small></div><span class="arr">→</span>
+    <div class="node">BankingApi<small>abstract contract</small></div><span class="arr">→</span>
+    <div class="node">MockBankingApi<small>today · LocalStorage</small></div><span class="arr">/</span>
+    <div class="node">HttpBankingApi<small>later · Spring Boot</small></div>
+  </div>
+  <p>Components never touch LocalStorage or HTTP directly. All state lives in <code>BankStore</code> as signals; derived figures (total balance, monthly income and expense, category totals) are <code>computed</code> values, so every widget updates automatically after a transfer or payment.</p>
+</section>
+
+<!-- ═════════════ 3. ROADMAP ═════════════ -->
+<section class="section">
+  <div class="eyebrow">04 · Roadmap</div>
+  <h2>The 12 phases at a glance</h2>
+  <p class="lead">Each phase ends with a working, buildable app, a PDF report of what was done, and a push to GitHub.</p>
+  <div class="roadmap">
+    <div class="rm"><div class="n">0</div><div><div class="t">Project foundation</div><div class="d">Angular 22 scaffold, structure, fonts, theme before first paint</div></div><span class="badge done">Done</span></div>
+    <div class="rm"><div class="n">1</div><div><div class="t">Design system &amp; core services</div><div class="d">Tokens, themes, storage, i18n, auth, onboarding, BankStore, mock API, seed data</div></div><span class="badge done">Done</span></div>
+    <div class="rm"><div class="n">2</div><div><div class="t">Shared UI kit</div><div class="d">Icons, money, modal, toasts, avatar, bank card, 5 chart types, pipes, directives</div></div><span class="badge done">Done</span></div>
+    <div class="rm is-wip"><div class="n">3</div><div><div class="t">Public screens</div><div class="d">Landing page, login with OTP, 4-step registration</div></div><span class="badge wip">In progress</span></div>
+    <div class="rm is-wip"><div class="n">4</div><div><div class="t">App shell &amp; navigation</div><div class="d">Sidebar, top bar, mobile bottom bar, command palette, view transitions</div></div><span class="badge wip">In progress</span></div>
+    <div class="rm is-wip"><div class="n">5</div><div><div class="t">Dashboard</div><div class="d">Balance hero, quick actions, stats, cash flow, spending, bills, goals</div></div><span class="badge wip">In progress</span></div>
+    <div class="rm is-todo"><div class="n">6</div><div><div class="t">Money movement</div><div class="d">Accounts &amp; statements, guided transfers, UPI, bill payments</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-todo"><div class="n">7</div><div><div class="t">Cards &amp; savings</div><div class="d">Card controls, freeze, limits; savings goals, FD calculator</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-todo"><div class="n">8</div><div><div class="t">Analytics &amp; Nexa AI</div><div class="d">Spending analytics, budgets, AI financial assistant</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-todo"><div class="n">9</div><div><div class="t">Onboarding, Help &amp; Settings</div><div class="d">Welcome flow, product tour, Help Center, FAQs, settings</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-todo"><div class="n">10</div><div><div class="t">Quality &amp; polish</div><div class="d">Visual QA at 4 widths × 2 themes, accessibility, performance</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-todo"><div class="n">11</div><div><div class="t">Backend integration</div><div class="d">Spring Boot REST API + MySQL behind the existing contract</div></div><span class="badge todo">Future</span></div>
+  </div>
+</section>
+
+<!-- ═════════════ 4. PHASES IN DETAIL ═════════════ -->
+<section class="section">
+  <div class="eyebrow">05 · Phases in detail</div>
+  <h2>What will be done in each phase</h2>
+  <p class="lead">Ticked boxes are finished; empty boxes are still to do. Each phase lists its tasks, what it produces, and the check that tells us it is finished.</p>
+
+  <!-- Phase 0 -->
+  <div class="phase">
+    <div class="phase-head"><div class="phase-num">0</div><div><h3>Project foundation</h3><div class="goal">Goal: a clean, modern Angular project that every later phase builds on.</div></div><span class="badge done">Done</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li class="ok">Create the Angular 22.3 project with SCSS, routing and strict TypeScript</li>
+        <li class="ok">Turn on zoneless change detection (no zone.js) for better performance</li>
+        <li class="ok">Set the component prefix <code>nx</code> and the style include paths</li>
+        <li class="ok">Raise the bundle and style budgets to fit a rich UI</li>
+        <li class="ok">Create the <code>core / shared / layout / features</code> folder structure</li>
+        <li class="ok">Load the Inter and Manrope fonts; add a gradient "N" favicon</li>
+        <li class="ok">Apply the saved theme and language before the first paint, so the wrong theme never flashes</li>
+        <li class="ok">Install the Lucide icon set</li>
+      </ul>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>angular.json</code>, <code>package.json</code>, <code>index.html</code>, <code>favicon.svg</code>, folder skeleton</div>
+        <div class="box done-when"><b>Done when</b>The app builds and the folder structure is in place.</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase">
+    <div class="phase-head"><div class="phase-num">1</div><div><h3>Design system &amp; core services</h3><div class="goal">Goal: the visual language plus all the logic and data the screens will use.</div></div><span class="badge done">Done</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>Design system</h4>
+        <ul class="tasks">
+          <li class="ok">Design tokens for light and dark: surfaces, text, borders, status colours, shadows, radii, easings, gradients</li>
+          <li class="ok">Base styles: reset, scrollbars, focus rings, reduced motion, view-transition rules, 13 animations</li>
+          <li class="ok">Global components: typography, buttons, forms, switches, sliders, tabs, chips, badges, callouts, steps, skeletons</li>
+          <li class="ok">Chart palette checked with a colour-blindness validator in both themes</li>
+        </ul>
+        <h4>Services &amp; data</h4>
+        <ul class="tasks">
+          <li class="ok"><b>StorageService</b>: persisted signals saved to LocalStorage automatically</li>
+          <li class="ok"><b>ThemeService</b>: light / dark / system with a circular reveal animation</li>
+          <li class="ok"><b>I18nService</b>: English and हिन्दी, with a <code>t</code> pipe</li>
+          <li class="ok"><b>AuthService</b>: login with an OTP step, registration, session, guards</li>
+          <li class="ok"><b>OnboardingService</b>: welcome flow, 7-step tour, 6-item checklist, progress saved</li>
+          <li class="ok"><b>ToastService</b>: success / error / info / warning notifications</li>
+          <li class="ok"><b>BankStore</b>: all banking state as signals, 20+ derived values, every action</li>
+          <li class="ok"><b>BankingApi</b> contract plus <b>MockBankingApi</b> with realistic delays and errors</li>
+          <li class="ok">Seed data: 6 months of realistic transactions, 3 accounts, 3 cards, payees, billers, goals</li>
+        </ul>
+      </div>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>styles/_tokens.scss</code>, <code>_base.scss</code>, <code>_components.scss</code>, <code>core/**</code> (models, data, api, services, guards)</div>
+        <h4>Sample data</h4>
+        <div class="box"><ul>
+          <li>Customer: Aarav Sharma (Premier)</li>
+          <li>Savings ₹4,82,350.75 · Salary ₹1,26,480.20 · FD ₹5,00,000 at 7.25%</li>
+          <li>Salary, rent, SIPs, Swiggy, Zepto, Uber, Netflix, electricity and more</li>
+        </ul></div>
+        <div class="box done-when"><b>Done when</b>Theme, language and onboarding progress survive a page reload.</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase">
+    <div class="phase-head"><div class="phase-num">2</div><div><h3>Shared UI kit</h3><div class="goal">Goal: reusable premium building blocks used on every screen.</div></div><span class="badge done">Done</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li class="ok"><b>nx-icon</b>: Lucide icons rendered as inline SVG</li>
+        <li class="ok"><b>nx-money</b>: INR amounts with count-up animation, smaller paise and privacy blur</li>
+        <li class="ok"><b>nx-modal</b>: accessible dialog with focus handling and Esc to close; becomes a bottom sheet on mobile</li>
+        <li class="ok"><b>nx-toast-outlet</b>, <b>nx-avatar</b>, <b>nx-logo</b></li>
+        <li class="ok"><b>nx-bank-card</b>: realistic card with chip, network logo, 3D tilt, glare, flip to back, frozen state</li>
+        <li class="ok">Charts: <b>area/line</b> (crosshair tooltip), <b>grouped bars</b>, <b>donut</b>, <b>sparkline</b>, <b>progress ring</b></li>
+        <li class="ok">Pipes: <code>inr</code> (Indian grouping, lakh/crore), <code>mask</code>, <code>ago</code></li>
+        <li class="ok">Directives: <code>nxTooltip</code>, <code>nxClickOutside</code></li>
+      </ul>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>shared/ui/*</code>, <code>shared/charts/*</code>, <code>shared/pipes/*</code>, <code>shared/directives/*</code></div>
+        <div class="box done-when"><b>Done when</b>Every component works in both themes and at every screen size.</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase is-wip">
+    <div class="phase-head"><div class="phase-num">3</div><div><h3>Public screens</h3><div class="goal">Goal: a first impression that sells the product, and smooth sign-in and sign-up.</div></div><span class="badge wip">In progress</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>Landing page</h4>
+        <ul class="tasks">
+          <li>Hero with headline, call-to-action buttons and a floating 3D card stack</li>
+          <li>Live-looking app preview with animated balance and chart</li>
+          <li>Feature sections: payments, cards, savings, insights, Nexa AI</li>
+          <li>Security section (encryption, 2FA, card controls), stats band</li>
+          <li>Testimonials, pricing tiers (Classic / Premier / Private), FAQ accordion, footer</li>
+          <li>Sticky glass navigation bar with theme toggle</li>
+        </ul>
+        <h4>Login &amp; registration</h4>
+        <ul class="tasks">
+          <li>Login: email and password, show/hide password, validation, "use demo account"</li>
+          <li>OTP step: 6 boxes that move to the next box as you type, paste support, resend timer</li>
+          <li>Register, step 1: personal details (name, date of birth, PAN)</li>
+          <li>Register, step 2: contact details (email, mobile)</li>
+          <li>Register, step 3: mobile OTP check</li>
+          <li>Register, step 4: password with a strength meter, terms, then a success screen</li>
+        </ul>
+      </div>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>features/landing</code>, <code>features/auth/login</code>, <code>features/auth/register</code></div>
+        <div class="box done-when"><b>Done when</b>A new user can register, log in and land on the dashboard.</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="phase is-wip">
+    <div class="phase-head"><div class="phase-num">4</div><div><h3>App shell &amp; navigation</h3><div class="goal">Goal: a frame that makes every page easy to reach on any device.</div></div><span class="badge wip">In progress</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li class="ok">Lazy-loaded routes with guards, page titles and view transitions</li>
+        <li>Sidebar: grouped navigation (Overview, Payments, Products, Support), collapsible to an icon rail, promo card</li>
+        <li>Top bar: page title, search, notifications dropdown, theme toggle, language menu, profile menu</li>
+        <li>Mobile: bottom tab bar (Home, Pay, Cards, Insights, More) and a "More" drawer</li>
+        <li>Command palette (Ctrl + K): pages, transactions and help articles</li>
+        <li>Skeleton loading while data loads; ambient gradient background</li>
+        <li>Welcome flow and spotlight tour mounted in the shell</li>
+      </ul>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>layout/shell</code>, <code>sidebar</code>, <code>topbar</code>, <code>bottom-nav</code>, <code>command-palette</code>, <code>tour</code></div>
+        <div class="box done-when"><b>Done when</b>Navigation works on desktop, tablet (icon rail) and mobile (bottom bar).</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 5 -->
+  <div class="phase is-wip">
+    <div class="phase-head"><div class="phase-num">5</div><div><h3>Dashboard</h3><div class="goal">Goal: the user's whole financial picture on one screen.</div></div><span class="badge wip">In progress</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li>Time-based greeting and a hero balance card (aurora gradient, count-up, privacy toggle, monthly change)</li>
+        <li>Quick actions: Send, Pay UPI, Scan QR, Pay bills, Add money, Cards</li>
+        <li>Stat tiles for income, expenses and savings, each with a sparkline and trend</li>
+        <li>Cash-flow chart (income vs expense) with a 3 / 6 month switch</li>
+        <li>Spending-by-category donut with a legend that highlights on hover</li>
+        <li>Recent transactions with category icons and a detail view</li>
+        <li>Upcoming bills, credit card summary and savings goals with progress</li>
+        <li>Getting-started checklist and a Nexa AI insight card</li>
+        <li>"Add money" modal that actually credits the account</li>
+      </ul>
+      <div class="side">
+        <h4>Produces</h4>
+        <div class="box"><code>features/dashboard</code></div>
+        <div class="box done-when"><b>Done when</b>Every widget is driven by the store and updates after a transfer or payment.</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 6 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">6</div><div><h3>Money movement</h3><div class="goal">Goal: real-feeling flows for moving money, with clear guidance.</div></div><span class="badge todo">Planned</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>Accounts</h4>
+        <ul class="tasks">
+          <li>Account switcher; details with account number shown on request, copy button, IFSC tooltip</li>
+          <li>Full transaction history with search, filters (date, category, type) and pagination</li>
+          <li>Transaction detail and receipt; download the statement as CSV</li>
+          <li>Fixed Deposit view with maturity details</li>
+        </ul>
+        <h4>Transfers (guided)</h4>
+        <ul class="tasks">
+          <li>5 steps: recipient → amount and mode → review → authenticate → success receipt</li>
+          <li>Add-payee form with IFSC lookup and validation</li>
+          <li>IMPS / NEFT / RTGS explainer with limits and timings</li>
+          <li>Errors for insufficient balance and over-limit amounts</li>
+        </ul>
+      </div>
+      <div>
+        <h4>UPI</h4>
+        <ul class="tasks">
+          <li>Your UPI ID and QR code; pay to a UPI ID or a contact</li>
+          <li>Mock QR scanner, request money, UPI PIN pad</li>
+          <li>UPI Lite and recent UPI activity</li>
+        </ul>
+        <h4>Bill payments</h4>
+        <ul class="tasks">
+          <li>Category grid (10 types); saved billers with due / overdue status</li>
+          <li>Fetch bill → pay flow, AutoPay switches, add a biller, mobile recharge</li>
+        </ul>
+        <div class="side" style="margin-top:3mm"><div class="box done-when"><b>Done when</b>Each flow changes balances, adds transactions and notifications, and shows a receipt.</div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 7 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">7</div><div><h3>Cards &amp; savings</h3><div class="goal">Goal: full control over cards and a motivating way to save.</div></div><span class="badge todo">Planned</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>Cards</h4>
+        <ul class="tasks">
+          <li>Card carousel (credit, debit, virtual); flip; show number and CVV after confirmation</li>
+          <li>Freeze / unfreeze with a frost animation</li>
+          <li>Usage controls: online, international, contactless, ATM</li>
+          <li>Daily limit slider, credit usage ring, due date, reward points</li>
+          <li>Block a lost card; pay the card bill</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Savings &amp; goals</h4>
+        <ul class="tasks">
+          <li>Total saved, goal cards with progress rings</li>
+          <li>Create, edit, delete goals; add money to a goal</li>
+          <li>Round-up and auto-save rules</li>
+          <li>FD calculator with sliders and "Open FD"</li>
+        </ul>
+        <div class="side" style="margin-top:3mm"><div class="box done-when"><b>Done when</b>Card settings persist and goal contributions move (mock) money.</div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 8 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">8</div><div><h3>Analytics &amp; Nexa AI</h3><div class="goal">Goal: help users understand their money and answer their questions.</div></div><span class="badge todo">Planned</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>Analytics</h4>
+        <ul class="tasks">
+          <li>Period switch (this month / 3 months / 6 months)</li>
+          <li>Income vs expense bars and a category donut</li>
+          <li>Spending pace: this month compared with last month</li>
+          <li>Top merchants; editable budgets per category with progress</li>
+          <li>Written insights ("You spent 18% less on food than last month")</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Nexa AI assistant</h4>
+        <ul class="tasks">
+          <li>Chat interface with suggestion chips and a typing indicator</li>
+          <li>Streamed answers built from the user's own (mock) data</li>
+          <li>Covers spending, bills, balances, saving tips and how-to questions</li>
+          <li>Answers include action buttons that open the right page</li>
+        </ul>
+        <div class="side" style="margin-top:3mm"><div class="box done-when"><b>Done when</b>Charts respond to period changes and the assistant answers at least 10 question types.</div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 9 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">9</div><div><h3>Onboarding, Help Center &amp; Settings</h3><div class="goal">Goal: a brand-new user never feels lost.</div></div><span class="badge todo">Planned</span></div>
+    <div class="phase-body"><div class="cols">
+      <div>
+        <h4>First-time onboarding</h4>
+        <ul class="tasks">
+          <li>Welcome flow: intro → choose theme → choose language → offer the tour</li>
+          <li>Spotlight product tour (7 steps) that resumes if interrupted</li>
+          <li>Getting-started checklist that ticks itself off as tasks are done</li>
+          <li>Tooltips on banking terms: IFSC, IMPS, NEFT, RTGS, MPIN, CVV, and so on</li>
+        </ul>
+        <h4>Help Center</h4>
+        <ul class="tasks">
+          <li>Searchable FAQs by category; step-by-step guides</li>
+          <li>Contact options (chat, call, email), support-ticket form, "report fraud" card</li>
+          <li>Button to restart the tour</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Settings &amp; profile</h4>
+        <ul class="tasks">
+          <li>Edit profile; appearance (theme cards); language</li>
+          <li>Notification preferences</li>
+          <li>Security: MPIN, 2FA, biometric, logged-in devices</li>
+          <li>Privacy mode, reset onboarding, reset demo data</li>
+        </ul>
+        <div class="side" style="margin-top:3mm"><div class="box done-when"><b>Done when</b>A new user is guided from login to their first transfer without outside help.</div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Phase 10 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">10</div><div><h3>Quality, responsiveness &amp; polish</h3><div class="goal">Goal: production quality on every screen.</div></div><span class="badge todo">Planned</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li>Screenshot check of every page in light and dark at 1440, 1024, 768 and 390 px</li>
+        <li>Click-through check of every button and interaction</li>
+        <li>Accessibility: focus order, labels, keyboard navigation, contrast, reduced motion</li>
+        <li>Performance: lazy chunks per feature, bundle within budget</li>
+        <li>Clean production build with no warnings or console errors</li>
+      </ul>
+      <div class="side"><div class="box done-when"><b>Done when</b>A clean <code>ng build</code>, no console errors, and every page checked visually.</div></div>
+    </div></div>
+  </div>
+
+  <!-- Phase 11 -->
+  <div class="phase is-todo">
+    <div class="phase-head"><div class="phase-num">11</div><div><h3>Backend integration (future)</h3><div class="goal">Goal: real data from Spring Boot + MySQL with no UI rewrites.</div></div><span class="badge todo">Future</span></div>
+    <div class="phase-body"><div class="cols">
+      <ul class="tasks">
+        <li>Build <code>HttpBankingApi</code> using Angular's <code>HttpClient</code></li>
+        <li>Change one provider line in <code>app.config.ts</code> to use it</li>
+        <li>Move auth to <code>/api/v1/auth/*</code> with a JWT interceptor and token refresh</li>
+        <li>Spring Boot REST controllers matching the endpoint list (next page)</li>
+        <li>MySQL schema with <code>DECIMAL(15,2)</code> money columns</li>
+        <li>Transfers inside a single database transaction with row locking</li>
+      </ul>
+      <div class="side"><div class="box done-when"><b>Done when</b>The app runs against the real API with all features working.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ═════════════ 5. ROUTES + BACKEND ═════════════ -->
+<section class="section">
+  <div class="eyebrow">06 · Pages</div>
+  <h2>Screens &amp; routes</h2>
+  <table>
+    <tr><th>Route</th><th>Screen</th><th>Access</th><th>Phase</th></tr>
+    <tr><td><code>/</code></td><td>Landing page</td><td>Public</td><td>3</td></tr>
+    <tr><td><code>/login</code></td><td>Login with OTP</td><td>Guests only</td><td>3</td></tr>
+    <tr><td><code>/register</code></td><td>Open an account (4 steps)</td><td>Guests only</td><td>3</td></tr>
+    <tr><td><code>/app/dashboard</code></td><td>Dashboard</td><td>Signed in</td><td>5</td></tr>
+    <tr><td><code>/app/accounts</code></td><td>Accounts &amp; statements</td><td>Signed in</td><td>6</td></tr>
+    <tr><td><code>/app/transfers</code></td><td>Guided money transfer</td><td>Signed in</td><td>6</td></tr>
+    <tr><td><code>/app/upi</code></td><td>UPI payments</td><td>Signed in</td><td>6</td></tr>
+    <tr><td><code>/app/bills</code></td><td>Bill payments &amp; recharges</td><td>Signed in</td><td>6</td></tr>
+    <tr><td><code>/app/cards</code></td><td>Cards &amp; controls</td><td>Signed in</td><td>7</td></tr>
+    <tr><td><code>/app/savings</code></td><td>Savings goals &amp; FDs</td><td>Signed in</td><td>7</td></tr>
+    <tr><td><code>/app/analytics</code></td><td>Spending analytics</td><td>Signed in</td><td>8</td></tr>
+    <tr><td><code>/app/assistant</code></td><td>Nexa AI assistant</td><td>Signed in</td><td>8</td></tr>
+    <tr><td><code>/app/help</code></td><td>Help Center</td><td>Signed in</td><td>9</td></tr>
+    <tr><td><code>/app/settings</code></td><td>Profile &amp; settings</td><td>Signed in</td><td>9</td></tr>
+    <tr><td><code>**</code></td><td>Page not found</td><td>Public</td><td>4</td></tr>
+  </table>
+
+  <div class="eyebrow" style="margin-top:7mm">08 · Delivery</div>
+  <h2>How each phase is delivered</h2>
+  <div class="grid3">
+    <div class="card"><h4>1 · Build &amp; check</h4><p>The phase is built, <code>ng build</code> passes, and screens are checked in light and dark at several widths.</p></div>
+    <div class="card"><h4>2 · PDF report</h4><p>A PDF of what was done in the phase, with screenshots, saved in <code>docs/reports/</code>.</p></div>
+    <div class="card"><h4>3 · Push to GitHub</h4><p>The phase is committed and pushed, and the project link is shared.</p></div>
+  </div>
+  <div class="callout"><b>Run it locally:</b> <code>npm install</code> then <code>npm start</code> and open <code>http://localhost:4200</code>. Log in with the demo account above.</div>
+
+</section>
+<section class="section">
+  <div class="eyebrow">07 · Backend plan</div>
+  <h2>Spring Boot + MySQL</h2>
+  <h4>Proposed REST endpoints</h4>
+  <table>
+    <tr><th style="width:15%">Method</th><th style="width:47%">Endpoint</th><th>Frontend method</th></tr>
+    <tr><td>POST</td><td><code>/api/v1/auth/login</code>, <code>/auth/otp/verify</code></td><td>verifyCredentials, completeLogin</td></tr>
+    <tr><td>POST</td><td><code>/api/v1/auth/register</code></td><td>register</td></tr>
+    <tr><td>GET</td><td><code>/api/v1/me/snapshot</code></td><td>getSnapshot</td></tr>
+    <tr><td>GET</td><td><code>/api/v1/accounts/{id}/transactions</code></td><td>transaction history (paged)</td></tr>
+    <tr><td>POST</td><td><code>/api/v1/transfers</code></td><td>transfer</td></tr>
+    <tr><td>POST / PUT</td><td><code>/api/v1/payees</code></td><td>savePayee</td></tr>
+    <tr><td>POST</td><td><code>/api/v1/bills/{billerId}/pay</code></td><td>payBill</td></tr>
+    <tr><td>POST / PUT</td><td><code>/api/v1/billers</code></td><td>saveBiller</td></tr>
+    <tr><td>PATCH</td><td><code>/api/v1/cards/{id}</code></td><td>updateCard</td></tr>
+    <tr><td>CRUD</td><td><code>/api/v1/goals</code>, <code>/goals/{id}/fund</code></td><td>saveGoal, deleteGoal, fundGoal</td></tr>
+    <tr><td>POST</td><td><code>/api/v1/deposits</code></td><td>openFixedDeposit</td></tr>
+    <tr><td>PUT</td><td><code>/api/v1/me/profile</code>, <code>/me/budgets</code></td><td>updateProfile, setBudgets</td></tr>
+    <tr><td>GET / PATCH</td><td><code>/api/v1/notifications</code></td><td>notifications, markRead</td></tr>
+  </table>
+  <h4>Proposed MySQL tables</h4>
+  <p><code>users</code> · <code>accounts</code> · <code>transactions</code> · <code>payees</code> · <code>cards</code> · <code>card_controls</code> · <code>billers</code> · <code>bill_payments</code> · <code>savings_goals</code> · <code>fixed_deposits</code> · <code>notifications</code> · <code>budgets</code> · <code>user_preferences</code> · <code>audit_log</code></p>
+
+  <div class="callout"><b>Assumptions:</b> All people, account numbers, IFSC codes and references are fictional; merchant names appear only to make the data realistic. A newly registered user sees the demo dataset under their own name, so every screen has data. Hindi covers navigation, the dashboard and common actions; longer content stays in English for now.</div>
+
+  <div class="foot"><span>NexaBank · Project Plan &amp; Phase Breakdown</span><span>v1.0 · 10 Dec 2026</span></div>
+</section>
+
+</body>
+</html>

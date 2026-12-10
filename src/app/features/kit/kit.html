@@ -1,0 +1,179 @@
+<div class="kit">
+  <header class="kit-head anim-fade-up">
+    <nx-logo [size]="40" />
+    <div class="grow">
+      <p class="eyebrow">Phase 2 · Shared UI kit</p>
+      <h1 class="h1">NexaBank design system</h1>
+    </div>
+    <button class="btn btn-secondary" (click)="toggleTheme($event)">
+      <nx-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="18" /> {{ theme.isDark() ? 'Light' : 'Dark' }} mode
+    </button>
+    <a class="btn btn-ghost" routerLink="/">Home</a>
+  </header>
+
+  <div class="kit-grid stagger">
+    <!-- Colour -->
+    <section class="card span-2">
+      <div class="card-head"><div><h3 class="card-title">Colour tokens</h3><p class="card-sub">Semantic + validated chart palette</p></div></div>
+      <div class="swatches">
+        @for (s of swatches; track s) {
+          <div class="sw"><i [style.background]="'var(' + s + ')'"></i><span>{{ s }}</span></div>
+        }
+      </div>
+      <div class="grads">
+        @for (g of gradients; track g) {
+          <div class="grad" [style.background]="'var(' + g + ')'"><span>{{ g }}</span></div>
+        }
+      </div>
+    </section>
+
+    <!-- Type -->
+    <section class="card">
+      <div class="card-head"><h3 class="card-title">Typography</h3></div>
+      <p class="display">₹4,82,350</p>
+      <p class="h1">Heading one</p>
+      <p class="h2">Heading two</p>
+      <p class="h3">Heading three</p>
+      <p>Body text in Inter — clear and readable at every size.</p>
+      <p class="muted">Muted supporting text</p>
+      <p class="gradient-text h3">Gradient headline</p>
+    </section>
+
+    <!-- Buttons -->
+    <section class="card span-2">
+      <div class="card-head"><h3 class="card-title">Buttons</h3></div>
+      <div class="row wrap">
+        <button class="btn btn-primary"><nx-icon name="send" [size]="18" /> Send money</button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-outline">Outline</button>
+        <button class="btn btn-ghost">Ghost</button>
+        <button class="btn btn-tint">Tint</button>
+        <button class="btn btn-danger">Block card</button>
+        <button class="btn btn-primary btn-sm">Small</button>
+        <button class="btn btn-primary btn-lg">Large</button>
+        <button class="icon-btn bordered" nxTooltip="Icon button with a tooltip"><nx-icon name="bell" /></button>
+        <button class="link-btn">Link button</button>
+      </div>
+      <div class="row wrap mt">
+        <span class="chip active">All</span><span class="chip">Food</span><span class="chip">Travel</span>
+        <span class="badge success">Success</span><span class="badge danger">Failed</span><span class="badge warn">Pending</span>
+        <span class="badge info">Info</span><span class="badge brand">Premier</span>
+        <span class="kbd">Ctrl</span><span class="kbd">K</span>
+      </div>
+    </section>
+
+    <!-- Forms -->
+    <section class="card">
+      <div class="card-head"><h3 class="card-title">Forms</h3></div>
+      <div class="stack">
+        <label class="field">
+          <span>Email address</span>
+          <div class="input-wrap"><nx-icon name="mail" [size]="18" /><input class="input" placeholder="you@example.com" /></div>
+        </label>
+        <label class="field">
+          <span>IFSC code <span class="help-dot" nxTooltip="Indian Financial System Code — an 11-character branch code.">?</span></span>
+          <input class="input invalid" value="HDFC00" />
+          <span class="error">IFSC must be 11 characters</span>
+        </label>
+        <div class="segmented">
+          @for (s of ['1M', '3M', '6M', '1Y']; track s) {
+            <button [class.active]="seg() === s" (click)="seg.set(s)">{{ s }}</button>
+          }
+        </div>
+        <label class="row"><span class="switch"><input type="checkbox" [checked]="toggle()" (change)="toggle.set(!toggle())" /><span class="track"></span></span> International usage</label>
+        <input type="range" class="range" min="0" max="100" [value]="range()" (input)="range.set(+$any($event.target).value)" [style.--fill]="range() + '%'" />
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="card span-3">
+      <div class="card-head">
+        <div><h3 class="card-title">Bank cards</h3><p class="card-sub">Hover for 3D tilt · frozen state · flip for CVV</p></div>
+        <button class="btn btn-secondary btn-sm" (click)="flipped.set(!flipped())"><nx-icon name="repeat" [size]="16" /> Flip</button>
+      </div>
+      <div class="cards">
+        @for (c of cards; track c.id; let i = $index) {
+          <nx-bank-card [card]="i === 2 ? { ...c, frozen: true } : c" [flipped]="flipped() && i === 0" />
+        }
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="card span-2">
+      <div class="card-head"><div><h3 class="card-title">Cash flow</h3><p class="card-sub">Grouped bars · hover a month</p></div></div>
+      <nx-bar-chart [labels]="monthLabels" [series]="cashflow" [height]="240" ariaLabel="Income versus expenses by month" />
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3 class="card-title">Spending by category</h3></div>
+      <div class="donut-wrap">
+        <nx-donut [data]="donut()" [size]="190" [(active)]="activeSlice" />
+        <ul class="legend-list">
+          @for (d of donut(); track d.label; let i = $index) {
+            <li (pointerenter)="activeSlice.set(i)" (pointerleave)="activeSlice.set(-1)"><i [style.background]="d.color"></i>{{ d.label }}</li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="card span-2">
+      <div class="card-head"><div><h3 class="card-title">Balance trend</h3><p class="card-sub">Area chart with crosshair tooltip</p></div></div>
+      <nx-area-chart [labels]="monthLabels" [series]="balanceSeries" [height]="220" [legend]="false" ariaLabel="Balance over six months" />
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3 class="card-title">Small data</h3></div>
+      <div class="stack">
+        <div class="row-between">
+          <div><p class="muted">Income</p><p class="h3"><nx-money [value]="186450" /></p></div>
+          <div class="spark"><nx-sparkline [values]="cashflow[0].values" color="var(--series-3)" /></div>
+        </div>
+        <div class="row">
+          <nx-ring [value]="0.68" [size]="84" [stroke]="8"><strong>68%</strong></nx-ring>
+          <div><p class="h3">Goa trip</p><p class="muted"><nx-money [value]="54400" /> of ₹80,000</p></div>
+        </div>
+        <div class="progress"><span style="width: 42%"></span></div>
+        <div class="row">
+          <nx-avatar name="Aarav Sharma" />
+          <nx-avatar name="Priya Verma" />
+          <nx-avatar name="Rohan Mehta" />
+          <nx-avatar name="Ishita Rao" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback -->
+    <section class="card span-3">
+      <div class="card-head"><h3 class="card-title">Feedback</h3></div>
+      <div class="row wrap">
+        <button class="btn btn-secondary" (click)="showToast('success')">Success toast</button>
+        <button class="btn btn-secondary" (click)="showToast('error')">Error toast</button>
+        <button class="btn btn-secondary" (click)="showToast('info')">Info toast</button>
+        <button class="btn btn-secondary" (click)="showToast('warning')">Warning toast</button>
+        <button class="btn btn-primary" (click)="modalOpen.set(true)">Open modal</button>
+      </div>
+      <div class="callouts">
+        <div class="callout brand"><nx-icon name="sparkles" [size]="18" /><div><b>Nexa AI tip</b><p>You spent 18% less on food this month. Nice work!</p></div></div>
+        <div class="callout warn"><nx-icon name="triangle-alert" [size]="18" /><div><b>RTGS minimum</b><p>RTGS transfers must be ₹2,00,000 or more.</p></div></div>
+        <div class="callout success"><nx-icon name="shield-check" [size]="18" /><div><b>Protected</b><p>Your money is insured up to ₹5,00,000 by DICGC.</p></div></div>
+      </div>
+      <div class="row wrap mt">
+        <div class="skeleton" style="width: 180px; height: 14px"></div>
+        <div class="skeleton" style="width: 120px; height: 14px"></div>
+        <span class="spinner"></span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nx-modal [(open)]="modalOpen" title="Confirm transfer" subtitle="Review the details before you send" icon="send" [iconSolid]="true" size="sm">
+  <div class="stack">
+    <div class="row-between"><span class="muted">To</span><b>Priya Verma</b></div>
+    <div class="row-between"><span class="muted">Amount</span><b class="num">₹2,500.00</b></div>
+    <div class="row-between"><span class="muted">Mode</span><b>IMPS · instant</b></div>
+  </div>
+  <div modal-footer>
+    <button class="btn btn-ghost" (click)="modalOpen.set(false)">Cancel</button>
+    <button class="btn btn-primary" (click)="modalOpen.set(false); showToast('success')">Send ₹2,500</button>
+  </div>
+</nx-modal>

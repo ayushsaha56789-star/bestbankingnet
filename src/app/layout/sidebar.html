@@ -1,0 +1,68 @@
+<aside class="sb" aria-label="Main navigation">
+  <div class="sb-top">
+    <a routerLink="/app/dashboard" class="brand" (click)="navigated()" aria-label="NexaBank home">
+      <nx-logo [size]="36" [wordmark]="!layout.rail()" />
+    </a>
+    @if (layout.isMobile()) {
+      <button class="icon-btn sm" (click)="layout.drawerOpen.set(false)" aria-label="Close menu"><nx-icon name="x" [size]="18" /></button>
+    }
+  </div>
+
+  <nav class="sb-nav" data-tour="nav">
+    @for (g of nav; track g.label) {
+      <div class="group">
+        <p class="group-label">{{ g.label | t }}</p>
+        @for (item of g.items; track item.link) {
+          <a
+            class="item"
+            [routerLink]="item.link"
+            routerLinkActive="active"
+            [attr.data-tour]="item.tour ?? null"
+            [nxTooltip]="tip(item.label)"
+            tooltipPlacement="right"
+            (click)="navigated()"
+          >
+            <span class="ico"><nx-icon [name]="item.icon" [size]="20" /></span>
+            <span class="lbl">{{ item.label | t }}</span>
+            @if (item.badge === 'bills' && billsDue() > 0) {
+              <span class="count">{{ billsDue() }}</span>
+            } @else if (item.badge === 'new') {
+              <span class="badge glow">AI</span>
+            }
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  @if (!layout.rail()) {
+    <div class="promo">
+      <div class="promo-glow"></div>
+      <span class="icon-tile sm"><nx-icon name="gift" [size]="18" /></span>
+      <p class="promo-title">Invite friends, earn ₹250</p>
+      <p class="promo-sub">For every friend who makes their first UPI payment.</p>
+      <button class="btn btn-white btn-sm btn-block" (click)="invite()">Copy invite link</button>
+    </div>
+  }
+
+  <div class="sb-foot">
+    <a class="me" routerLink="/app/settings" (click)="navigated()" [nxTooltip]="layout.rail() ? store.fullName() : ''" tooltipPlacement="right">
+      <nx-avatar [name]="store.fullName() || auth.session()?.name || 'N'" [size]="36" />
+      <span class="me-txt">
+        <b class="truncate">{{ store.fullName() || auth.session()?.name }}</b>
+        <small>{{ store.profile()?.tier ?? 'Premier' }} member</small>
+      </span>
+    </a>
+    @if (!layout.isMobile() && !layout.isTablet()) {
+      <button
+        class="icon-btn sm collapse"
+        (click)="layout.toggleCollapsed()"
+        [attr.aria-label]="layout.collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [nxTooltip]="layout.collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        tooltipPlacement="right"
+      >
+        <nx-icon [name]="layout.collapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="18" />
+      </button>
+    }
+  </div>
+</aside>
