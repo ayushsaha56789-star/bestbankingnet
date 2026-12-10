@@ -162,7 +162,7 @@ export default class TransfersPage {
       name: v.name.trim().length < 3 ? 'Enter the name as per bank records.' : '',
       account: !/^\d{9,18}$/.test(v.account) ? 'Account numbers have 9–18 digits.' : '',
       confirm: v.confirm !== v.account ? 'Account numbers do not match.' : '',
-      ifsc: !IFSC_RE.test(v.ifsc) ? 'IFSC has 11 characters, like HDFC0001234.' : this.ifscBank() === '' ? 'We could not find this bank. Check the IFSC.' : '',
+      ifsc: !IFSC_RE.test(v.ifsc) ? 'IFSC has 11 characters, like HDFC0000000.' : this.ifscBank() === '' ? 'We could not find this bank. Check the IFSC.' : '',
     };
   });
   protected readonly npValid = computed(() => Object.values(this.npErrors()).every((e) => !e));

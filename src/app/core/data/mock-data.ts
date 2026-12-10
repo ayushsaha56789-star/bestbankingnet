@@ -39,7 +39,7 @@ export const PROFILE: UserProfile = {
   email: 'aarav.sharma@example.com',
   phone: '+91 90000 00000',
   dob: '1994-08-17',
-  pan: 'ABKPS4821L',
+  pan: 'ABCDE1234F',
   address: '42, 5th Cross, Koramangala 4th Block',
   city: 'Bengaluru, Karnataka 560034',
   upiId: 'aarav@nexa',
@@ -91,12 +91,12 @@ const ACCOUNTS: Account[] = [
 ];
 
 const PAYEES: Payee[] = [
-  { id: 'p1', name: 'Priya Sharma', nickname: 'Sister', bank: 'HDFC Bank', accountNumber: '50100482917734', ifsc: 'HDFC0000240', upiId: 'priya.sharma@nexa', favourite: true, lastPaid: daysFromNow(-6) },
-  { id: 'p2', name: 'Sunita Sharma', nickname: 'Mom', bank: 'State Bank of India', accountNumber: '32019457780', ifsc: 'SBIN0004391', upiId: 'sunita.s@nexa', favourite: true, lastPaid: daysFromNow(-25) },
-  { id: 'p3', name: 'Rajesh Gupta', nickname: 'Landlord', bank: 'ICICI Bank', accountNumber: '004501558820', ifsc: 'ICIC0000045', favourite: true, lastPaid: daysFromNow(-8) },
-  { id: 'p4', name: 'Rohan Verma', bank: 'Axis Bank', accountNumber: '918010045522871', ifsc: 'UTIB0000553', upiId: 'rohanv@nexa', lastPaid: daysFromNow(-14) },
-  { id: 'p5', name: 'Ananya Iyer', bank: 'Kotak Mahindra Bank', accountNumber: '7412093381', ifsc: 'KKBK0008042', upiId: 'ananya.iyer@nexa' },
-  { id: 'p6', name: 'Kabir Malhotra', bank: 'Yes Bank', accountNumber: '061490100003127', ifsc: 'YESB0000614', lastPaid: daysFromNow(-41) },
+  { id: 'p1', name: 'Priya Sharma', nickname: 'Sister', bank: 'HDFC Bank', accountNumber: '50100482917734', ifsc: 'HDFC0000000', upiId: 'priya.sharma@nexa', favourite: true, lastPaid: daysFromNow(-6) },
+  { id: 'p2', name: 'Sunita Sharma', nickname: 'Mom', bank: 'State Bank of India', accountNumber: '32019457780', ifsc: 'SBIN0000000', upiId: 'sunita.s@nexa', favourite: true, lastPaid: daysFromNow(-25) },
+  { id: 'p3', name: 'Rajesh Gupta', nickname: 'Landlord', bank: 'ICICI Bank', accountNumber: '004501558820', ifsc: 'ICIC0000000', favourite: true, lastPaid: daysFromNow(-8) },
+  { id: 'p4', name: 'Rohan Verma', bank: 'Axis Bank', accountNumber: '918010045522871', ifsc: 'UTIB0000000', upiId: 'rohanv@nexa', lastPaid: daysFromNow(-14) },
+  { id: 'p5', name: 'Ananya Iyer', bank: 'Kotak Mahindra Bank', accountNumber: '7412093381', ifsc: 'KKBK0000000', upiId: 'ananya.iyer@nexa' },
+  { id: 'p6', name: 'Kabir Malhotra', bank: 'Yes Bank', accountNumber: '061490100003127', ifsc: 'YESB0000000', lastPaid: daysFromNow(-41) },
 ];
 
 const UPI_CONTACTS: UpiContact[] = [
@@ -175,10 +175,10 @@ const BILLERS: Biller[] = [
 ];
 
 const GOALS: SavingsGoal[] = [
-  { id: 'g1', name: 'Japan trip 2027', icon: 'plane', target: 350000, saved: 142000, targetDate: '2027-10-01', theme: 'sunset', monthly: 20000, createdOn: '2026-02-10' },
-  { id: 'g2', name: 'Emergency fund', icon: 'shield-check', target: 600000, saved: 435000, targetDate: '2027-03-31', theme: 'mint', monthly: 30000, createdOn: '2025-06-01' },
+  { id: 'g1', name: 'Japan trip 2027', icon: 'plane', target: 350000, saved: 142000, targetDate: '2027-10-01', theme: 'sunset', monthly: 23000, createdOn: '2026-02-10' },
+  { id: 'g2', name: 'Emergency fund', icon: 'shield-check', target: 600000, saved: 435000, targetDate: '2027-03-31', theme: 'mint', monthly: 48000, createdOn: '2025-06-01' },
   { id: 'g3', name: 'New MacBook Pro', icon: 'laptop', target: 240000, saved: 198500, targetDate: '2027-01-15', theme: 'ocean', monthly: 15000, createdOn: '2026-06-20' },
-  { id: 'g4', name: 'Home down payment', icon: 'house', target: 2500000, saved: 680000, targetDate: '2029-12-31', theme: 'violet', monthly: 45000, createdOn: '2025-01-05' },
+  { id: 'g4', name: 'Home down payment', icon: 'house', target: 2500000, saved: 680000, targetDate: '2029-12-31', theme: 'violet', monthly: 52000, createdOn: '2025-01-05' },
 ];
 
 const NOTIFICATIONS: AppNotification[] = [

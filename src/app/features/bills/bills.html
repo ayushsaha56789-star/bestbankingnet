@@ -52,9 +52,9 @@
     <div class="card-head">
       <div>
         <h3 class="card-title">Pay a new bill</h3>
-        <p class="card-sub">Pick a category to add a biller. Bills are fetched straight from the provider.</p>
+        <p class="card-sub">Pick a category to add a biller. Bills are simulated for this demo.</p>
       </div>
-      <span class="badge brand"><nx-icon name="shield-check" [size]="12" /> Bharat BillPay</span>
+      <span class="badge brand"><nx-icon name="info" [size]="12" /> Demo bill fetch</span>
     </div>
     <div class="cats">
       @for (c of categories; track c.id) {
@@ -181,7 +181,7 @@
           <span class="fetch-orb"><nx-icon [name]="iconOf(b)" [size]="26" /></span>
           <span class="spinner"></span>
           <p>Fetching bill from <b>{{ b.provider }}</b>…</p>
-          <span class="muted">Secured by Bharat BillPay</span>
+          <span class="muted">Demo bill fetch · no real biller is contacted</span>
         </div>
       }
       @case ('details') {

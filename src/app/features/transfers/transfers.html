@@ -347,9 +347,9 @@
     <label class="field">
       <span class="label">
         IFSC
-        <span class="help-dot" tabindex="0" nxTooltip="An 11-character branch code printed on cheques, like HDFC0000240. Try SBIN0004391 or ICIC0000045." aria-label="What is IFSC?"><nx-icon name="info" [size]="13" /></span>
+        <span class="help-dot" tabindex="0" nxTooltip="An 11-character branch code printed on cheques, like HDFC0000000. Demo codes end in 0000000: try SBIN0000000 or ICIC0000000." aria-label="What is IFSC?"><nx-icon name="info" [size]="13" /></span>
       </span>
-      <input class="input num" [class.invalid]="npTouched() && npErrors().ifsc" [value]="np().ifsc" (input)="setNp('ifsc', $event)" placeholder="e.g. HDFC0000240" autocomplete="off" />
+      <input class="input num" [class.invalid]="npTouched() && npErrors().ifsc" [value]="np().ifsc" (input)="setNp('ifsc', $event)" placeholder="e.g. HDFC0000000" autocomplete="off" />
       @if (ifscBank()) {
         <span class="ifsc-ok" animate.enter="anim-fade-up"><nx-icon name="badge-check" [size]="16" /> {{ ifscBank() }} · branch verified</span>
       } @else if (npTouched() && npErrors().ifsc) {

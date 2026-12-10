@@ -1,0 +1,593 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Savings &amp; Goals</h1>
+      <p class="page-sub">Put money aside for what matters, and let it grow on its own.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-secondary" (click)="openFd()"><nx-icon name="vault" [size]="18" /> Open FD</button>
+      <button class="btn btn-primary" (click)="openCreate()"><nx-icon name="plus" [size]="18" /> New goal</button>
+    </div>
+  </header>
+
+  <!-- ── Summary ── -->
+  <section class="summary stagger">
+    <div class="card hero">
+      <div class="hero-main">
+        <p class="hero-label">Total saved</p>
+        <div class="hero-bal"><nx-money [value]="totalSaved()" [split]="true" /></div>
+        <p class="hero-sub">Across {{ store.goals().length }} goals and {{ store.deposits().length }} fixed {{ store.deposits().length === 1 ? 'deposit' : 'deposits' }}</p>
+        <div class="hero-actions">
+          <button class="btn btn-white btn-sm" (click)="openCreate()"><nx-icon name="target" [size]="16" /> New goal</button>
+          <a class="btn btn-glass btn-sm" href="#fd-calc"><nx-icon name="calculator" [size]="16" /> FD calculator</a>
+        </div>
+      </div>
+      <nx-ring class="hero-ring" [value]="overallProgress()" [size]="124" [stroke]="10" from="#ffffff" to="#c7d2fe">
+        <div class="ring-in">
+          <strong>{{ (overallProgress() * 100).toFixed(0) }}%</strong>
+          <span>of all goals</span>
+        </div>
+      </nx-ring>
+    </div>
+
+    <div class="card tile">
+      <span class="icon-tile" style="background: var(--grad-sunset); color: #fff"><nx-icon name="target" [size]="20" /></span>
+      <span class="tile-label">In goals</span>
+      <strong class="tile-val"><nx-money [value]="goalsSaved()" /></strong>
+      <span class="tile-sub">of {{ goalsTarget() | inr: 'compact' }} targeted</span>
+    </div>
+    <div class="card tile">
+      <span class="icon-tile" style="background: var(--grad-gold); color: #fff"><nx-icon name="vault" [size]="20" /></span>
+      <span class="tile-label">In fixed deposits</span>
+      <strong class="tile-val"><nx-money [value]="fdTotal()" /></strong>
+      <span class="tile-sub pos">+{{ fdInterest() | inr: 'whole' }} interest at maturity</span>
+    </div>
+    <div class="card tile">
+      <span class="icon-tile" style="background: var(--grad-mint); color: #fff"><nx-icon name="calendar-clock" [size]="20" /></span>
+      <span class="tile-label">Monthly auto-save</span>
+      <strong class="tile-val"><nx-money [value]="monthlyPlan()" /></strong>
+      <span class="tile-sub">planned across active goals</span>
+    </div>
+  </section>
+
+  <!-- ── Goals ── -->
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title">Your goals</h2>
+      <p class="sec-sub">Tap a goal to see its plan, add money or make changes.</p>
+    </div>
+  </div>
+  <section class="goals stagger">
+    @for (g of goals(); track g.id) {
+      @let st = state(g);
+      <article class="card goal" [class.done]="st === 'done'" role="button" tabindex="0" (click)="detailId.set(g.id)" (keydown.enter)="detailId.set(g.id)" [attr.aria-label]="g.name + ', ' + stateLabel[st]">
+        <div class="goal-top">
+          <nx-ring [value]="progress(g)" [size]="70" [stroke]="7" [from]="themes[g.theme].from" [to]="themes[g.theme].to">
+            <span class="goal-ico" [style.background]="grad(g.theme)"><nx-icon [name]="g.icon" [size]="20" /></span>
+          </nx-ring>
+          <div class="goal-head">
+            <span class="badge" [class]="stateBadge[st]">
+              @if (st === 'done') {
+                <nx-icon name="party-popper" [size]="12" />
+              }
+              {{ stateLabel[st] }}
+            </span>
+            <h3 class="goal-name">{{ g.name }}</h3>
+            <span class="goal-date"><nx-icon name="calendar" [size]="13" /> by {{ g.targetDate | date: 'MMM y' }}</span>
+          </div>
+        </div>
+        <div class="goal-amt">
+          <strong><nx-money [value]="g.saved" /></strong>
+          <span>of {{ g.target | inr: 'whole' }}</span>
+          <em>{{ (progress(g) * 100).toFixed(0) }}%</em>
+        </div>
+        <div class="bar"><span [style.width.%]="progress(g) * 100" [style.background]="grad(g.theme)"></span></div>
+        <p class="goal-plan">
+          @switch (st) {
+            @case ('done') {
+              You did it. Withdraw or keep saving for the next one.
+            }
+            @case ('on-track') {
+              {{ g.monthly | inr: 'whole' }}/month gets you there with time to spare.
+            }
+            @case ('behind') {
+              Save {{ needed(g) | inr: 'whole' }}/month to finish on time.
+            }
+            @case ('overdue') {
+              {{ remaining(g) | inr: 'whole' }} to go. Pick a new date to stay on track.
+            }
+          }
+        </p>
+        <div class="goal-actions">
+          @if (st !== 'done') {
+            <button class="btn btn-secondary btn-sm" (click)="openFund(g, $event)"><nx-icon name="plus" [size]="15" /> Add money</button>
+          }
+          <span class="grow"></span>
+          <button class="icon-btn sm" nxTooltip="Edit goal" (click)="openEdit(g, $event)" aria-label="Edit goal"><nx-icon name="pencil" [size]="16" /></button>
+          <button class="icon-btn sm" nxTooltip="Delete goal" (click)="askDelete(g, $event)" aria-label="Delete goal"><nx-icon name="trash" [size]="16" /></button>
+        </div>
+      </article>
+    }
+    <button class="card goal new" (click)="openCreate()">
+      <span class="new-ico"><nx-icon name="plus" [size]="22" /></span>
+      <strong>Start a new goal</strong>
+      <span>A trip, a gadget, a safety net. Name it and we will plan the monthly amount.</span>
+    </button>
+  </section>
+
+  <!-- ── Calculator + side ── -->
+  <div class="lower">
+    <section class="card calc" id="fd-calc">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">Fixed deposit calculator</h3>
+          <p class="card-sub">Interest compounded quarterly · up to {{ bestSlab.rate }}% p.a.</p>
+        </div>
+        <label class="check senior">
+          <input type="checkbox" [checked]="calcSenior()" (change)="calcSenior.set(!calcSenior())" />
+          Senior citizen <span class="badge success">+0.50%</span>
+        </label>
+      </div>
+
+      <div class="calc-body">
+        <div class="sliders">
+          <div class="slider">
+            <div class="slider-top">
+              <label for="fd-p">Deposit amount</label>
+              <div class="mini-amt">
+                <span>₹</span>
+                <input id="fd-p-text" inputmode="numeric" [value]="calcPrincipal().toLocaleString('en-IN')" (input)="setPrincipalText($event)" (blur)="clampPrincipal()" aria-label="Deposit amount in rupees" />
+              </div>
+            </div>
+            <input id="fd-p" type="range" class="range" min="10000" max="1000000" step="5000" [value]="calcPrincipal()" (input)="setPrincipal($event)" [style.--fill]="principalFill()" />
+            <div class="scale"><span>₹10K</span><span>₹10L</span></div>
+          </div>
+
+          <div class="slider">
+            <div class="slider-top">
+              <label for="fd-m">Tenure</label>
+              <strong>{{ tenureLabel(calcMonths()) }}</strong>
+            </div>
+            <input id="fd-m" type="range" class="range" min="6" max="60" step="1" [value]="calcMonths()" (input)="setMonths($event)" [style.--fill]="monthsFill()" />
+            <div class="presets">
+              @for (m of tenurePresets; track m) {
+                <button class="chip" [class.active]="calcMonths() === m" (click)="calcMonths.set(m)">
+                  {{ tenureLabel(m) }}
+                  @if (m === 15) {
+                    <nx-icon name="star" [size]="12" />
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <span>Interest rate</span>
+            <strong>{{ calcRate() }}% p.a.</strong>
+            <span class="help-dot" [nxTooltip]="'Effective annual yield ' + calcYield().toFixed(2) + '% after quarterly compounding.'"><nx-icon name="info" [size]="14" /></span>
+          </div>
+        </div>
+
+        <div class="result">
+          <p class="result-label">You get at maturity</p>
+          <div class="result-val"><nx-money [value]="calcMaturity()" [animate]="false" [alwaysVisible]="true" /></div>
+          <p class="result-date">on {{ calcDate() | date: 'd MMM y' }}</p>
+          <div class="split" role="img" [attr.aria-label]="'Principal ' + (calcShare() * 100).toFixed(0) + '%, interest ' + (100 - calcShare() * 100).toFixed(0) + '%'">
+            <span class="p" [style.flex]="calcShare()"></span>
+            <span class="i" [style.flex]="1 - calcShare()"></span>
+          </div>
+          <dl class="legend">
+            <div><dt><i class="p"></i> Principal</dt><dd>{{ calcPrincipal() | inr: 'whole' }}</dd></div>
+            <div><dt><i class="i"></i> Interest earned</dt><dd class="pos">+{{ calcInterest() | inr }}</dd></div>
+          </dl>
+          <button class="btn btn-primary btn-block" (click)="openFd()"><nx-icon name="vault" [size]="17" /> Open this FD</button>
+        </div>
+      </div>
+
+      <div class="slabs">
+        @for (s of slabs; track s.label) {
+          <button class="slab" [class.active]="calcMonths() >= s.min && calcMonths() <= s.max" (click)="calcMonths.set(s.min)">
+            <span>{{ s.label }}</span>
+            <strong>{{ s.rate + (calcSenior() ? 0.5 : 0) }}%</strong>
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="side">
+      <!-- Auto-save rules -->
+      <section class="card rules">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Auto-save rules</h3>
+            <p class="card-sub">Small, automatic moves that add up</p>
+          </div>
+        </div>
+
+        <div class="rule" [class.off]="!rules().roundUps">
+          <div class="rule-head">
+            <span class="icon-tile sm" style="background: var(--grad-ocean); color: #fff"><nx-icon name="coins" [size]="16" /></span>
+            <div class="grow">
+              <strong>Round-ups</strong>
+              <span>Round each card and UPI spend up, save the change</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" [checked]="rules().roundUps" (change)="setRule('roundUps', !rules().roundUps)" aria-label="Round-ups" />
+              <span class="track"></span>
+            </label>
+          </div>
+          @if (rules().roundUps) {
+            <div class="rule-body" animate.enter="anim-fade-up">
+              <div class="rule-line">
+                <span>Round up to the nearest</span>
+                <div class="segmented sm">
+                  @for (m of multiples; track m) {
+                    <button [class.active]="rules().multiple === m" (click)="setRule('multiple', m)">₹{{ m }}</button>
+                  }
+                </div>
+              </div>
+              <label class="rule-line">
+                <span>Save into</span>
+                <select class="select sm" [value]="rules().roundUpGoal" (change)="setRule('roundUpGoal', $any($event.target).value)">
+                  @for (g of ruleGoals(); track g.id) {
+                    <option [value]="g.id">{{ g.name }}</option>
+                  }
+                </select>
+              </label>
+              <p class="rule-note">
+                @if (roundUpStats().example; as ex) {
+                  {{ ex.title }} {{ ex.amount | inr }} → {{ roundedUp(ex.amount) | inr: 'whole' }}.
+                }
+                This month that's <b>{{ roundUpStats().total | inr: 'whole' }}</b> from {{ roundUpStats().count }} spends.
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="rule" [class.off]="!rules().sweep">
+          <div class="rule-head">
+            <span class="icon-tile sm" style="background: var(--grad-brand); color: #fff"><nx-icon name="banknote" [size]="16" /></span>
+            <div class="grow">
+              <strong>Salary-day sweep</strong>
+              <span>Move a share of every salary the day it lands</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" [checked]="rules().sweep" (change)="setRule('sweep', !rules().sweep)" aria-label="Salary-day sweep" />
+              <span class="track"></span>
+            </label>
+          </div>
+          @if (rules().sweep) {
+            <div class="rule-body" animate.enter="anim-fade-up">
+              <div class="rule-line">
+                <span>Share of salary</span>
+                <strong>{{ rules().sweepPct }}%</strong>
+              </div>
+              <input type="range" class="range" min="5" max="30" step="1" [value]="rules().sweepPct" (input)="setRule('sweepPct', +$any($event.target).value, false)" (change)="setRule('sweepPct', +$any($event.target).value)" [style.--fill]="((rules().sweepPct - 5) / 25) * 100 + '%'" aria-label="Share of salary" />
+              <label class="rule-line">
+                <span>Save into</span>
+                <select class="select sm" [value]="rules().sweepGoal" (change)="setRule('sweepGoal', $any($event.target).value)">
+                  @for (g of ruleGoals(); track g.id) {
+                    <option [value]="g.id">{{ g.name }}</option>
+                  }
+                </select>
+              </label>
+              @if (lastSalary()) {
+                <p class="rule-note">Based on your last salary, that's <b>{{ sweepAmount() | inr: 'whole' }}</b> a month.</p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Deposits -->
+      <section class="card deposits">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Your fixed deposits</h3>
+            <p class="card-sub">{{ store.deposits().length }} active</p>
+          </div>
+          <button class="link-btn" (click)="openFd()">Open new <nx-icon name="chevron-right" [size]="14" /></button>
+        </div>
+        @for (d of store.deposits(); track d.id) {
+          <a class="dep" [routerLink]="['/app/accounts']" [queryParams]="{ account: d.id }">
+            <nx-ring [value]="fdProgress(d)" [size]="44" [stroke]="5" from="#f7d27a" to="#b8862f">
+              <nx-icon name="vault" [size]="16" />
+            </nx-ring>
+            <div class="grow">
+              <span class="title">{{ d.balance | inr: 'whole' }} · {{ d.interestRate }}%</span>
+              <span class="meta">Matures {{ d.maturityDate | date: 'd MMM y' }} · {{ (d.maturityAmount ?? d.balance) | inr: 'whole' }}</span>
+            </div>
+            <nx-icon name="chevron-right" [size]="16" class="chev" />
+          </a>
+        } @empty {
+          <div class="empty">
+            <nx-icon name="vault" [size]="28" />
+            <strong>No deposits yet</strong>
+            <p>Lock in up to {{ bestSlab.rate }}% p.a. with a fixed deposit.</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ── Goal detail ── -->
+<nx-modal [open]="detailOpen()" (openChange)="setDetailOpen($event)" [title]="detail()?.name ?? ''" [subtitle]="detail() ? 'Started ' + (detail()!.createdOn | date: 'd MMM y') : ''" size="sm">
+  @if (detail(); as g) {
+    @let st = state(g);
+    <div class="detail">
+      <div class="detail-hero" [style.background]="grad(g.theme)">
+        <nx-ring [value]="progress(g)" [size]="112" [stroke]="9" from="#ffffff" to="rgba(255,255,255,.75)">
+          <div class="ring-in light">
+            <nx-icon [name]="g.icon" [size]="22" />
+            <strong>{{ (progress(g) * 100).toFixed(0) }}%</strong>
+          </div>
+        </nx-ring>
+        <div>
+          <span class="badge glass">{{ stateLabel[st] }}</span>
+          <div class="detail-amt"><nx-money [value]="g.saved" /></div>
+          <span class="detail-of">saved of {{ g.target | inr: 'whole' }}</span>
+        </div>
+      </div>
+      <dl class="dl">
+        <div><dt>Still to save</dt><dd>{{ remaining(g) | inr: 'whole' }}</dd></div>
+        <div><dt>Target date</dt><dd>{{ g.targetDate | date: 'd MMM y' }} · {{ monthsLeft(g) }} months</dd></div>
+        <div><dt>Your monthly plan</dt><dd>{{ g.monthly | inr: 'whole' }}</dd></div>
+        @if (st !== 'done') {
+          <div><dt>Needed per month</dt><dd [class.warn-text]="st === 'behind'">{{ needed(g) | inr: 'whole' }}</dd></div>
+        }
+      </dl>
+      @if (st === 'behind') {
+        <div class="callout warn"><nx-icon name="triangle-alert" [size]="18" /><span>You're {{ (needed(g) - g.monthly) | inr: 'whole' }}/month short. Raise your monthly plan or move the date.</span></div>
+      }
+      @if (detailTxns().length) {
+        <p class="field-label">Recent top-ups</p>
+        <div class="tops">
+          @for (t of detailTxns(); track t.id) {
+            <div class="top"><span>{{ t.date | date: 'd MMM' }}</span><strong>+{{ t.amount | inr: 'whole' }}</strong></div>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (detail(); as g) {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="askDelete(g)"><nx-icon name="trash" [size]="16" /> Delete</button>
+      <span class="grow"></span>
+      <button class="btn btn-secondary" (click)="openEdit(g)"><nx-icon name="pencil" [size]="16" /> Edit</button>
+      @if (state(g) !== 'done') {
+        <button class="btn btn-primary" (click)="openFund(g)"><nx-icon name="plus" [size]="16" /> Add money</button>
+      }
+    </footer>
+  }
+</nx-modal>
+
+<!-- ── Add money to goal ── -->
+<nx-modal [(open)]="fundOpen" [title]="fundDone() ? '' : 'Add to ' + (fundGoal()?.name ?? 'goal')" [subtitle]="fundDone() ? '' : (fundGoal() ? (remaining(fundGoal()!) | inr: 'whole') + ' left to reach your target' : '')" [icon]="fundDone() ? null : 'piggy-bank'" size="sm" [closable]="!fundBusy()">
+  @if (fundDone(); as t) {
+    <nx-success-receipt [amount]="t.amount" status="Moved to your goal" [title]="fundGoal()?.name ?? ''" [reference]="t.reference" [rows]="fundRows(t)">
+      <button class="btn btn-secondary" (click)="fundReceipt(t)"><nx-icon name="download" [size]="17" /> Receipt</button>
+      <button class="btn btn-primary" (click)="fundOpen.set(false)">Done</button>
+    </nx-success-receipt>
+  } @else {
+    <div class="form">
+      <div class="amount-box" [class.invalid]="fundError() || fundValidation()">
+        <span class="rupee">₹</span>
+        <input class="input input-amount" inputmode="numeric" placeholder="0" [value]="fundAmount() ?? ''" (input)="setFundAmount($event)" aria-label="Amount" autofocus />
+      </div>
+      <div class="quick">
+        @for (q of fundQuick(); track q) {
+          <button class="chip" [class.active]="fundAmount() === q" (click)="pickFund(q)">₹{{ q.toLocaleString('en-IN') }}</button>
+        }
+        @if (fundGoal(); as g) {
+          <button class="chip" [class.active]="fundAmount() === remaining(g)" (click)="pickFund(remaining(g))">Finish goal</button>
+        }
+      </div>
+      <label class="field">
+        <span class="label">Pay from</span>
+        <select class="select" [value]="fundFrom()" (change)="fundFrom.set($any($event.target).value); fundError.set('')">
+          @for (acc of store.liquidAccounts(); track acc.id) {
+            <option [value]="acc.id">{{ acc.name }} ••••{{ acc.number.slice(-4) }} · {{ acc.balance | inr: 'whole' }}</option>
+          }
+        </select>
+      </label>
+      @if (fundError() || fundValidation(); as err) {
+        <div class="callout danger" role="alert"><nx-icon name="circle-alert" [size]="18" /><span>{{ err }}</span></div>
+      }
+    </div>
+  }
+  @if (!fundDone()) {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="fundOpen.set(false)" [disabled]="fundBusy()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitFund()" [disabled]="fundBusy() || !fundAmount() || !!fundValidation()">
+        @if (fundBusy()) {
+          <span class="spinner"></span> Moving…
+        } @else {
+          Add <nx-money [value]="fundAmount() ?? 0" [animate]="false" [alwaysVisible]="true" />
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>
+
+<!-- ── Create / edit goal ── -->
+<nx-modal [(open)]="editOpen" [title]="draft().id ? 'Edit goal' : 'New savings goal'" [subtitle]="draft().id ? 'Change the target, date or look' : 'Name it, set a target, and we will plan the rest'" icon="target" size="md" [closable]="!editBusy()">
+  @let d = draft();
+  @let er = draftErrors();
+  <div class="form">
+    <div class="goal-preview" [style.background]="grad(d.theme)">
+      <span class="pv-ico"><nx-icon [name]="d.icon" [size]="22" /></span>
+      <div class="grow">
+        <strong>{{ d.name.trim() || 'Your goal' }}</strong>
+        <span>{{ d.target ? (d.target | inr: 'whole') : '₹0' }} by {{ d.targetDate | date: 'MMM y' }}</span>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="label">Goal name</span>
+      <input class="input" maxlength="40" placeholder="e.g. Goa trip with friends" [value]="d.name" (input)="patchDraft({ name: textFrom($event) })" [class.invalid]="draftTouched() && !!er.name" />
+      @if (draftTouched() && er.name) {
+        <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ er.name }}</span>
+      }
+    </label>
+
+    <div class="field">
+      <span class="label">Icon</span>
+      <div class="icon-grid" role="radiogroup" aria-label="Goal icon">
+        @for (i of icons; track i) {
+          <button class="ico-opt" role="radio" [attr.aria-checked]="d.icon === i" [class.active]="d.icon === i" (click)="patchDraft({ icon: i })" [attr.aria-label]="i"><nx-icon [name]="i" [size]="18" /></button>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Colour</span>
+      <div class="swatches" role="radiogroup" aria-label="Goal colour">
+        @for (t of themeKeys; track t) {
+          <button class="swatch" role="radio" [attr.aria-checked]="d.theme === t" [class.active]="d.theme === t" [style.background]="grad(t)" (click)="patchDraft({ theme: t })" [attr.aria-label]="themes[t].label">
+            @if (d.theme === t) {
+              <nx-icon name="check" [size]="16" />
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="two">
+      <label class="field">
+        <span class="label">Target amount</span>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input class="input has-prefix" inputmode="numeric" placeholder="1,00,000" [value]="d.target ? d.target.toLocaleString('en-IN') : ''" (input)="patchDraft({ target: numFrom($event) })" [class.invalid]="draftTouched() && !!er.target" />
+        </div>
+        @if (draftTouched() && er.target) {
+          <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ er.target }}</span>
+        }
+      </label>
+      <label class="field">
+        <span class="label">Target date</span>
+        <input class="input" type="date" [min]="minDate" [value]="d.targetDate" (input)="patchDraft({ targetDate: textFrom($event) })" [class.invalid]="draftTouched() && !!er.date" />
+        @if (draftTouched() && er.date) {
+          <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ er.date }}</span>
+        }
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="label">Monthly auto-save <span class="help-dot" nxTooltip="We move this amount from your primary account on the 1st of every month."><nx-icon name="info" [size]="13" /></span></span>
+      <div class="input-wrap">
+        <span class="prefix">₹</span>
+        <input class="input has-prefix" inputmode="numeric" [placeholder]="draftSuggestion() ? draftSuggestion().toLocaleString('en-IN') : '5,000'" [value]="d.monthly ? d.monthly.toLocaleString('en-IN') : ''" (input)="patchDraft({ monthly: numFrom($event) })" [class.invalid]="draftTouched() && !!er.monthly" />
+      </div>
+      @if (draftTouched() && er.monthly) {
+        <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ er.monthly }}</span>
+      } @else if (draftSuggestion()) {
+        <span class="hint suggest">
+          <nx-icon name="sparkles" [size]="13" /> Save {{ draftSuggestion() | inr: 'whole' }}/month to hit your date.
+          @if (d.monthly !== draftSuggestion()) {
+            <button class="link-btn" (click)="patchDraft({ monthly: draftSuggestion() })">Use this</button>
+          }
+        </span>
+      }
+    </label>
+  </div>
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="editOpen.set(false)" [disabled]="editBusy()">Cancel</button>
+    <button class="btn btn-primary" (click)="saveDraft()" [disabled]="editBusy()">
+      @if (editBusy()) {
+        <span class="spinner"></span> Saving…
+      } @else {
+        {{ d.id ? 'Save changes' : 'Create goal' }}
+      }
+    </button>
+  </footer>
+</nx-modal>
+
+<!-- ── Delete goal ── -->
+<nx-modal [(open)]="deleteOpen" title="Delete this goal?" [subtitle]="deleteGoal()?.name ?? ''" icon="trash" size="sm" [closable]="!deleteBusy()">
+  @if (deleteGoal(); as g) {
+    @if (g.saved > 0) {
+      <div class="callout warn">
+        <nx-icon name="info" [size]="18" />
+        <span>The {{ g.saved | inr: 'whole' }} saved here moves back to {{ store.primaryAccount()?.name }}. Your auto-save rules for this goal stop.</span>
+      </div>
+    } @else {
+      <p class="muted">Nothing has been saved in this goal yet. It will simply be removed.</p>
+    }
+  }
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="deleteOpen.set(false)" [disabled]="deleteBusy()">Keep goal</button>
+    <button class="btn btn-danger" (click)="confirmDelete()" [disabled]="deleteBusy()">
+      @if (deleteBusy()) {
+        <span class="spinner"></span> Deleting…
+      } @else {
+        Delete goal
+      }
+    </button>
+  </footer>
+</nx-modal>
+
+<!-- ── Open FD ── -->
+<nx-modal [(open)]="fdOpen" [title]="fdDone() ? '' : 'Open a fixed deposit'" [subtitle]="fdDone() ? '' : 'Locked-in returns, opened in seconds'" [icon]="fdDone() ? null : 'vault'" size="md" [closable]="!fdBusy()">
+  @if (fdDone(); as r) {
+    <nx-success-receipt [amount]="r.txn.amount" status="Fixed deposit opened" [title]="r.deposit.name" [reference]="r.txn.reference" [rows]="fdRows(r.deposit, r.txn)">
+      <button class="btn btn-secondary" (click)="fdReceipt(r.deposit, r.txn)"><nx-icon name="download" [size]="17" /> Receipt</button>
+      <button class="btn btn-secondary" (click)="viewDeposit(r.deposit)"><nx-icon name="landmark" [size]="17" /> View deposit</button>
+      <button class="btn btn-primary" (click)="fdOpen.set(false)">Done</button>
+    </nx-success-receipt>
+  } @else {
+    <div class="form">
+      <div class="fd-amt">
+        <label class="field">
+          <span class="label">Deposit amount</span>
+          <div class="amount-box" [class.invalid]="fdError() || fdValidation()">
+            <span class="rupee">₹</span>
+            <input class="input input-amount" inputmode="numeric" [value]="calcPrincipal().toLocaleString('en-IN')" (input)="setPrincipalText($event); fdError.set('')" aria-label="Deposit amount" />
+          </div>
+        </label>
+      </div>
+      <div class="field">
+        <span class="label">Tenure</span>
+        <div class="presets">
+          @for (m of tenurePresets; track m) {
+            <button class="chip" [class.active]="calcMonths() === m" (click)="calcMonths.set(m)">{{ tenureLabel(m) }} · {{ fdRateFor(m) }}%</button>
+          }
+        </div>
+      </div>
+      <label class="field">
+        <span class="label">Pay from</span>
+        <select class="select" [value]="fdFrom()" (change)="fdFrom.set($any($event.target).value); fdError.set('')">
+          @for (acc of store.liquidAccounts(); track acc.id) {
+            <option [value]="acc.id">{{ acc.name }} ••••{{ acc.number.slice(-4) }} · {{ acc.balance | inr: 'whole' }}</option>
+          }
+        </select>
+      </label>
+      <dl class="dl fd-sum">
+        <div><dt>Interest rate</dt><dd>{{ calcRate() }}% p.a.{{ calcSenior() ? ' (senior)' : '' }}</dd></div>
+        <div><dt>Maturity amount</dt><dd><nx-money [value]="calcMaturity()" [animate]="false" [alwaysVisible]="true" /></dd></div>
+        <div><dt>Interest earned</dt><dd class="pos">+{{ calcInterest() | inr }}</dd></div>
+        <div><dt>Matures on</dt><dd>{{ calcDate() | date: 'd MMM y' }}</dd></div>
+        <div><dt>Nominee</dt><dd>{{ store.primaryAccount()?.nominee || 'Not set' }}</dd></div>
+      </dl>
+      <label class="check">
+        <input type="checkbox" [checked]="fdAgree()" (change)="fdAgree.set(!fdAgree()); fdError.set('')" />
+        I agree to the deposit terms. Breaking it early attracts a 0.5% penalty on the rate.
+      </label>
+      @if (fdError() || fdValidation(); as err) {
+        <div class="callout danger" role="alert"><nx-icon name="circle-alert" [size]="18" /><span>{{ err }}</span></div>
+      }
+    </div>
+  }
+  @if (!fdDone()) {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="fdOpen.set(false)" [disabled]="fdBusy()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitFd()" [disabled]="fdBusy() || !!fdValidation() || !fdAgree()">
+        @if (fdBusy()) {
+          <span class="spinner"></span> Opening…
+        } @else {
+          Open FD · <nx-money [value]="calcPrincipal()" [animate]="false" [alwaysVisible]="true" />
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>

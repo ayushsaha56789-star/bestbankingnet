@@ -159,7 +159,7 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 
 Each page clears the link from the address bar once it has acted on it.
 
-### Phase 7 — Cards & savings ⏳
+### Phase 7 — Cards & savings ✅
 - **Cards:**
   - card carousel; reveal number and CVV after confirmation; flip
   - freeze / unfreeze; usage controls (online, international, contactless, ATM)
@@ -168,6 +168,19 @@ Each page clears the link from the address bar once it has acted on it.
 - **Savings & goals:** total saved, goal cards with progress rings, add money to a goal, create / edit / delete goals, round-up auto-save rules, FD calculator with sliders, and "Open FD".
 
 **Done when:** card settings persist and goal contributions move real (mock) money.
+
+**Deep links:**
+
+| Page | Link | What it does |
+|---|---|---|
+| Cards | `?card=<id>` | Selects that card |
+| Cards | `?freeze=1` | Starts freezing the selected card |
+| Cards | `?pay=1` | Opens Pay card bill |
+| Savings | `?fd=1` | Opens Open FD |
+| Savings | `?new=1` | Opens New goal |
+| Savings | `?goal=<id>` | Opens that goal |
+
+**Saved in the browser only:** blocked-card status (`nexa:cards:blocked`) and the auto-save rules (`savings-rules`). With a real backend, both should become API fields.
 
 ### Phase 8 — Analytics & Nexa AI ⏳
 - **Analytics:** period switch; income vs expense bars; category donut; this month's spending pace against last month; top merchants; editable budgets per category with progress; written insights.

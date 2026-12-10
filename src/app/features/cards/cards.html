@@ -1,0 +1,479 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Cards</h1>
+      <p class="page-sub">Freeze, control and pay your NexaBank cards in one place.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-secondary" routerLink="/app/help" [queryParams]="{ article: 'freeze-card' }"><nx-icon name="circle-help" [size]="18" /> Card help</a>
+      @if (creditCard()) {
+        <button class="btn btn-primary" (click)="openPay()"><nx-icon name="receipt" [size]="18" /> Pay card bill</button>
+      }
+    </div>
+  </header>
+
+  @if (card(); as c) {
+    <div class="layout">
+      <!-- ── Left: carousel + actions ── -->
+      <section class="stage card" aria-roledescription="carousel" aria-label="Your cards">
+        <div class="tabs segmented" role="tablist" aria-label="Choose a card">
+          @for (x of cards(); track x.id; let i = $index) {
+            <button role="tab" [class.active]="i === index()" [attr.aria-selected]="i === index()" (click)="select(i)">
+              {{ x.kind === 'credit' ? 'Credit' : x.kind === 'debit' ? 'Debit' : 'Virtual' }}
+              <span class="tab-last">••{{ x.last4 }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="carousel" tabindex="0" (keydown)="onKey($event)" (pointerdown)="onDown($event)" (pointerup)="onUp($event)" (pointercancel)="onUp($event)" aria-live="polite">
+          <div class="track" [style.--i]="index()">
+            @for (x of cards(); track x.id; let i = $index) {
+              <div class="slide" [class.current]="i === index()" [attr.aria-hidden]="i !== index()" (click)="i !== index() && select(i)">
+                <nx-bank-card [card]="x" [revealed]="i === index() && revealed()" [flipped]="i === index() && flipped()" [tilt]="i === index()" />
+                @if (blocked()[x.id]) {
+                  <span class="blocked-tag"><nx-icon name="ban" [size]="14" /> Blocked</span>
+                }
+              </div>
+            }
+          </div>
+          <button class="nav-btn prev" (click)="prev()" aria-label="Previous card"><nx-icon name="chevron-left" [size]="20" /></button>
+          <button class="nav-btn next" (click)="next()" aria-label="Next card"><nx-icon name="chevron-right" [size]="20" /></button>
+        </div>
+
+        <div class="dots" aria-hidden="true">
+          @for (x of cards(); track x.id; let i = $index) {
+            <span [class.on]="i === index()"></span>
+          }
+        </div>
+
+        <div class="card-meta">
+          <div>
+            <strong>{{ c.name }}</strong>
+            <span>{{ kindLabel(c) }} · ••{{ c.last4 }} · Exp {{ c.expiry }}</span>
+          </div>
+          @if (isBlocked()) {
+            <span class="badge danger"><nx-icon name="ban" [size]="13" /> Blocked</span>
+          } @else if (c.frozen) {
+            <span class="badge info"><nx-icon name="snowflake" [size]="13" /> Frozen</span>
+          } @else {
+            <span class="badge success"><nx-icon name="circle-check" [size]="13" /> Active</span>
+          }
+        </div>
+
+        <div class="actions">
+          <button class="act" (click)="toggleReveal()" [disabled]="isBlocked()" [class.on]="revealed()">
+            <span class="act-ic"><nx-icon [name]="revealed() ? 'eye-off' : 'eye'" [size]="20" /></span>
+            <span>{{ revealed() ? 'Hide details' : 'Show details' }}</span>
+          </button>
+          <button class="act" (click)="flipped.set(!flipped())" [class.on]="flipped()">
+            <span class="act-ic"><nx-icon name="rotate-ccw" [size]="20" /></span>
+            <span>{{ flipped() ? 'Show front' : 'Flip card' }}</span>
+          </button>
+          <button class="act" (click)="toggleFreeze()" [disabled]="isBlocked() || saving() === 'freeze'" [class.on]="c.frozen && !isBlocked()">
+            <span class="act-ic">
+              @if (saving() === 'freeze') {
+                <span class="spinner"></span>
+              } @else {
+                <nx-icon name="snowflake" [size]="20" />
+              }
+            </span>
+            <span>{{ c.frozen && !isBlocked() ? 'Unfreeze' : 'Freeze' }}</span>
+          </button>
+          @if (c.kind === 'credit') {
+            <button class="act" (click)="openPay()" [disabled]="isBlocked()">
+              <span class="act-ic"><nx-icon name="receipt" [size]="20" /></span>
+              <span>Pay bill</span>
+            </button>
+          } @else {
+            <button class="act" (click)="copyNumber()" [disabled]="isBlocked()">
+              <span class="act-ic"><nx-icon name="copy" [size]="20" /></span>
+              <span>Copy number</span>
+            </button>
+          }
+        </div>
+
+        @if (revealed()) {
+          <div class="secret" animate.enter="anim-fade-up" animate.leave="anim-fade-out">
+            <div class="secret-head">
+              <span><nx-icon name="lock-keyhole" [size]="15" /> Card details</span>
+              <span class="timer">Hides in {{ revealLeft() }}s</span>
+            </div>
+            <dl class="secret-dl">
+              <div>
+                <dt>Card number</dt>
+                <dd class="num">{{ number() }} <button class="icon-btn sm" (click)="copy(number(), 'Card number')" aria-label="Copy card number" nxTooltip="Copy"><nx-icon name="copy" [size]="15" /></button></dd>
+              </div>
+              <div>
+                <dt>Expiry</dt>
+                <dd class="num">{{ c.expiry }}</dd>
+              </div>
+              <div>
+                <dt>CVV</dt>
+                <dd class="num">{{ c.cvv }} <button class="icon-btn sm" (click)="copy(c.cvv, 'CVV')" aria-label="Copy CVV" nxTooltip="Copy"><nx-icon name="copy" [size]="15" /></button></dd>
+              </div>
+            </dl>
+            <p class="fine"><nx-icon name="shield-check" [size]="14" /> Never share your CVV or OTP. NexaBank will never ask for them.</p>
+          </div>
+        }
+
+        @if (isBlocked()) {
+          <div class="callout danger">
+            <nx-icon name="ban" [size]="18" />
+            <div>
+              <b>This card is blocked</b>
+              <p>
+                Reported as {{ blockInfo()!.reason.toLowerCase() }} on {{ blockInfo()!.on | date: 'd MMM, h:mm a' }}. It can't be used again.
+                {{ c.kind === 'virtual' ? 'Issue a new virtual card to keep shopping online.' : 'A replacement card is on its way. It usually arrives in 5–7 working days.' }}
+              </p>
+              <button class="btn btn-primary btn-sm" (click)="activateReplacement()" [disabled]="replaceBusy()">
+                @if (replaceBusy()) {
+                  <span class="spinner"></span> Activating…
+                } @else {
+                  <nx-icon name="credit-card" [size]="16" /> {{ c.kind === 'virtual' ? 'Issue new virtual card' : 'Activate replacement' }}
+                }
+              </button>
+            </div>
+          </div>
+        } @else if (c.frozen) {
+          <div class="callout">
+            <nx-icon name="snowflake" [size]="18" />
+            <div>
+              <b>Card frozen</b>
+              <p>Payments, withdrawals and controls are paused. Unfreeze any time. Your limits and settings stay the same.</p>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ── Right column ── -->
+      <div class="side">
+        @if (c.kind === 'credit' && usage(); as u) {
+          <section class="card credit">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Credit usage</h3>
+                <p class="card-sub">Statement closes on the 20th of every month</p>
+              </div>
+            </div>
+            <div class="credit-body">
+              <nx-ring [value]="u.ratio" [size]="128" [stroke]="11" [from]="u.ratio > 0.75 ? '#fb7185' : '#a78bfa'" [to]="u.ratio > 0.75 ? '#e11d48' : '#3b82f6'">
+                <div class="ring-in">
+                  <strong>{{ (u.ratio * 100).toFixed(0) }}%</strong>
+                  <span>used</span>
+                </div>
+              </nx-ring>
+              <dl class="dl">
+                <div><dt>Outstanding</dt><dd><nx-money [value]="u.used" [animate]="false" /></dd></div>
+                <div><dt>Available</dt><dd class="pos"><nx-money [value]="u.available" [animate]="false" /></dd></div>
+                <div><dt>Credit limit</dt><dd><nx-money [value]="u.limit" [animate]="false" /></dd></div>
+              </dl>
+            </div>
+            @if (u.ratio > 0.3) {
+              <p class="tip"><nx-icon name="info" [size]="14" /> Keeping usage under 30% of your limit helps your credit score.</p>
+            }
+            <div class="bill" [class.overdue]="(dueIn() ?? 1) < 0">
+              <span class="icon-tile sm"><nx-icon name="calendar" [size]="17" /></span>
+              <div class="grow">
+                <span class="title">{{ c.used > 0 ? dueLabel() : 'No dues' }}</span>
+                <span class="meta">
+                  @if (c.used > 0) {
+                    {{ c.dueDate | date: 'd MMM y' }} · Minimum <nx-money [value]="c.minDue ?? 0" [animate]="false" />
+                  } @else {
+                    You're all paid up. Nice.
+                  }
+                </span>
+              </div>
+              <button class="btn btn-primary btn-sm" (click)="openPay()" [disabled]="isBlocked() || c.used <= 0">Pay now</button>
+            </div>
+            <div class="rewards">
+              <span class="icon-tile sm gold"><nx-icon name="gift" [size]="17" /></span>
+              <div class="grow">
+                <span class="title">{{ (c.rewardPoints ?? 0).toLocaleString('en-IN') }} reward points</span>
+                <span class="meta">Worth about <nx-money [value]="redeemValue()" [animate]="false" [alwaysVisible]="true" /> as statement credit</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" (click)="redeemOpen.set(true)" [disabled]="(c.rewardPoints ?? 0) < minRedeem">Redeem</button>
+            </div>
+          </section>
+        } @else {
+          <section class="card linked">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">{{ c.kind === 'virtual' ? 'Virtual card' : 'Linked account' }}</h3>
+                <p class="card-sub">{{ c.kind === 'virtual' ? 'Made for safe online shopping' : 'Payments come straight from this account' }}</p>
+              </div>
+            </div>
+            @if (c.kind === 'virtual' && usage(); as u) {
+              <div class="spend">
+                <div class="spend-top">
+                  <span>Spent <b><nx-money [value]="u.used" [animate]="false" /></b></span>
+                  <span>of <nx-money [value]="u.limit" [animate]="false" /></span>
+                </div>
+                <div class="bar"><span [style.width.%]="u.ratio * 100"></span></div>
+                <p class="meta">You can still spend <b><nx-money [value]="u.available" [animate]="false" /></b> this month.</p>
+              </div>
+            }
+            @if (linkedAccount(); as a) {
+              <a class="list-row clickable acct" routerLink="/app/accounts" [queryParams]="{ account: a.id }">
+                <span class="icon-tile sm"><nx-icon name="landmark" [size]="17" /></span>
+                <span class="grow">
+                  <span class="title">{{ a.name }}</span>
+                  <span class="meta">••{{ a.number.slice(-4) }} · Balance <nx-money [value]="a.balance" [animate]="false" /></span>
+                </span>
+                <nx-icon name="chevron-right" [size]="18" />
+              </a>
+            }
+            <div class="mini-stats">
+              <div><span>Card spends this month</span><strong><nx-money [value]="monthSpend()" [animate]="false" /></strong></div>
+              <div><span>Daily limit</span><strong><nx-money [value]="c.dailyLimit" [animate]="false" [alwaysVisible]="true" /></strong></div>
+            </div>
+          </section>
+        }
+
+        <!-- Controls -->
+        <section class="card controls" [class.paused]="c.frozen">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Card controls</h3>
+              <p class="card-sub">Choose where ••{{ c.last4 }} can be used. Changes apply instantly.</p>
+            </div>
+          </div>
+          <div class="ctl-list">
+            @for (k of controls; track k.key) {
+              @let unavailable = k.key === 'atm' && c.kind === 'virtual';
+              <label class="ctl" [class.off]="unavailable">
+                <span class="icon-tile sm"><nx-icon [name]="k.icon" [size]="17" /></span>
+                <span class="grow">
+                  <span class="title">{{ k.label }}</span>
+                  <span class="meta">{{ unavailable ? 'Not available on virtual cards' : k.hint }}</span>
+                </span>
+                @if (saving() === k.key) {
+                  <span class="spinner sm"></span>
+                }
+                <span class="switch">
+                  <input
+                    type="checkbox"
+                    [checked]="c.controls[k.key] && !unavailable"
+                    [disabled]="c.frozen || unavailable || saving() === k.key"
+                    (change)="setControl(k.key, $any($event.target).checked)"
+                    [attr.aria-label]="k.label"
+                  />
+                  <span class="track"></span>
+                </span>
+              </label>
+            }
+          </div>
+
+          <div class="limit">
+            <div class="limit-top">
+              <span class="title">Daily spend limit <span class="help-dot" nxTooltip="The most this card can spend in a day across all channels. Lower it any time for extra safety." tabindex="0" aria-label="About daily limit"><nx-icon name="info" [size]="13" /></span></span>
+              <strong class="limit-val"><nx-money [value]="limitValue()" [animate]="false" [alwaysVisible]="true" /></strong>
+            </div>
+            <input
+              class="range"
+              type="range"
+              min="5000"
+              [max]="limitMax()"
+              step="5000"
+              [value]="limitValue()"
+              [style.--fill]="limitFill() + '%'"
+              [disabled]="c.frozen"
+              (input)="onLimit($event)"
+              aria-label="Daily spend limit"
+            />
+            <div class="limit-scale"><span>₹5,000</span><span>{{ fmt(limitMax(), { decimals: false }) }}</span></div>
+            @if (limitDirty()) {
+              <div class="limit-actions" animate.enter="anim-fade-up">
+                <button class="btn btn-ghost btn-sm" (click)="limitDraft.set(null)">Cancel</button>
+                <button class="btn btn-primary btn-sm" (click)="saveLimit()" [disabled]="saving() === 'limit'">
+                  @if (saving() === 'limit') {
+                    <span class="spinner"></span> Saving…
+                  } @else {
+                    Save limit
+                  }
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Lost card -->
+        <section class="card lost">
+          <span class="icon-tile sm" data-tone="neg"><nx-icon name="shield-alert" [size]="17" /></span>
+          <div class="grow">
+            <span class="title">Lost your card or see a payment you don't recognise?</span>
+            <span class="meta">Freeze it for now, or block it for good and get a replacement.</span>
+          </div>
+          <button class="btn btn-danger btn-sm" (click)="openBlock()" [disabled]="isBlocked()"><nx-icon name="ban" [size]="16" /> Block card</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- ── Recent card activity ── -->
+    <section class="card activity">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">Recent card activity</h3>
+          <p class="card-sub">Shop, dining and online payments made with your cards</p>
+        </div>
+        <a class="link-btn" routerLink="/app/accounts">All transactions <nx-icon name="chevron-right" [size]="16" /></a>
+      </div>
+      @if (recent().length) {
+        <div class="rows">
+          @for (t of recent(); track t.id) {
+            <button class="list-row clickable" (click)="openTxn(t)">
+              <span class="icon-tile sm" [attr.data-tone]="t.type === 'credit' ? 'pos' : null"><nx-icon [name]="icon(t)" [size]="17" /></span>
+              <span class="grow truncate">
+                <span class="title truncate">{{ t.title }}</span>
+                <span class="meta truncate">{{ t.subtitle }} · {{ t.date | date: 'd MMM, h:mm a' }}</span>
+              </span>
+              <span class="amt" [class.pos]="t.type === 'credit'">
+                <nx-money [value]="t.type === 'credit' ? t.amount : -t.amount" [sign]="true" [animate]="false" />
+              </span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="empty">
+          <span class="icon-tile"><nx-icon name="credit-card" [size]="22" /></span>
+          <strong>No card payments yet</strong>
+          <p>Your card spends will show up here.</p>
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="card empty">
+      <span class="icon-tile"><nx-icon name="credit-card" [size]="22" /></span>
+      <strong>Loading your cards…</strong>
+    </div>
+  }
+</div>
+
+<nx-txn-detail [(open)]="txnOpen" [txn]="txn()" />
+
+<!-- PIN check -->
+<nx-modal class="pin-modal" [(open)]="pinOpen" [title]="pinPurpose() === 'block' ? 'Confirm blocking' : 'Confirm it’s you'" [subtitle]="pinPurpose() === 'block' ? 'Enter your 4-digit PIN to block this card for good' : 'Enter your 4-digit PIN to see the card number and CVV'" icon="lock-keyhole" size="sm" [closable]="!pinBusy()">
+  <div class="pin-body">
+    <nx-pin-pad [length]="4" [busy]="pinBusy()" (completed)="onPin($event)" label="4-digit PIN" />
+    @if (pinError()) {
+      <p class="err"><nx-icon name="circle-alert" [size]="14" /> {{ pinError() }}</p>
+    }
+    @if (pinBusy()) {
+      <p class="busy"><span class="spinner"></span> Blocking card…</p>
+    }
+    <div class="callout brand demo"><nx-icon name="info" [size]="16" /><div><p>Demo PIN: <b>{{ demoPin }}</b></p></div></div>
+  </div>
+</nx-modal>
+
+<!-- Freeze confirm (from links) -->
+<nx-modal [(open)]="freezeOpen" title="Freeze this card?" subtitle="You can unfreeze it any time" icon="snowflake" size="sm">
+  @if (card(); as c) {
+    <p class="modal-text">Freezing <b>{{ c.name }} ••{{ c.last4 }}</b> stops all new payments and withdrawals straight away. Nothing else changes.</p>
+  }
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="freezeOpen.set(false)">Not now</button>
+    <button class="btn btn-primary" (click)="toggleFreeze()" [disabled]="saving() === 'freeze'"><nx-icon name="snowflake" [size]="17" /> Freeze card</button>
+  </footer>
+</nx-modal>
+
+<!-- Block -->
+<nx-modal [(open)]="blockOpen" title="Block this card" subtitle="This can't be undone" icon="ban" size="sm">
+  @if (card(); as c) {
+    <div class="block-body">
+      <p class="modal-text">Blocking <b>{{ c.name }} ••{{ c.last4 }}</b> stops it working for good. {{ c.kind === 'virtual' ? 'You can issue a new virtual card straight after.' : 'We’ll send a replacement to your registered address.' }}</p>
+      <p class="field-label">What happened?</p>
+      <div class="reasons">
+        @for (r of blockReasons; track r) {
+          <button class="chip" [class.active]="blockReason() === r" (click)="blockReason.set(r)">{{ r }}</button>
+        }
+      </div>
+      @if (!c.frozen) {
+        <div class="callout"><nx-icon name="snowflake" [size]="18" /><div><p>Not sure it's gone? <button class="link-btn" (click)="blockOpen.set(false); toggleFreeze()">Freeze it instead</button>. You can unfreeze it later.</p></div></div>
+      }
+    </div>
+  }
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="blockOpen.set(false)">Cancel</button>
+    <button class="btn btn-danger" (click)="continueBlock()"><nx-icon name="ban" [size]="17" /> Continue</button>
+  </footer>
+</nx-modal>
+
+<!-- Pay card bill -->
+<nx-modal [(open)]="payOpen" [title]="payResult() ? '' : 'Pay card bill'" [subtitle]="payResult() ? '' : (creditCard()?.name ?? '') + ' ••' + (creditCard()?.last4 ?? '')" [icon]="payResult() ? null : 'receipt'" size="sm" [closable]="!payBusy()">
+  @if (payResult(); as t) {
+    <nx-success-receipt [amount]="t.amount" status="Card bill paid" [title]="'Paid to ' + (creditCard()?.name ?? 'card')" [reference]="t.reference" [rows]="payRows()">
+      <button class="btn btn-secondary" (click)="payReceipt()"><nx-icon name="download" [size]="17" /> Receipt</button>
+      <button class="btn btn-primary" (click)="payOpen.set(false)">Done</button>
+    </nx-success-receipt>
+  } @else if (creditCard(); as c) {
+    <div class="pay">
+      <div class="pay-options" role="radiogroup" aria-label="Amount to pay">
+        <button class="pay-opt" role="radio" [attr.aria-checked]="payOption() === 'total'" [class.active]="payOption() === 'total'" [disabled]="c.used <= 0" (click)="payOption.set('total'); payError.set('')">
+          <span class="po-label">Total due</span>
+          <strong><nx-money [value]="c.used" [animate]="false" [alwaysVisible]="true" /></strong>
+          <small>No interest</small>
+        </button>
+        <button class="pay-opt" role="radio" [attr.aria-checked]="payOption() === 'min'" [class.active]="payOption() === 'min'" [disabled]="!(c.minDue ?? 0) || c.used <= 0" (click)="payOption.set('min'); payError.set('')">
+          <span class="po-label">Minimum due</span>
+          <strong><nx-money [value]="c.minDue ?? 0" [animate]="false" [alwaysVisible]="true" /></strong>
+          <small>Interest on the rest</small>
+        </button>
+      </div>
+      <div class="field">
+        <label for="pay-other">Or enter another amount</label>
+        <div class="input-wrap">
+          <nx-icon name="indian-rupee" [size]="17" />
+          <input id="pay-other" class="input" inputmode="decimal" placeholder="0" [value]="payOther() ?? ''" (input)="onPayOther($event)" (focus)="payOption.set('other')" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="pay-from">Pay from</label>
+        <select id="pay-from" class="select" [value]="payAccount()?.id" (change)="payFrom.set($any($event.target).value)">
+          @for (a of store.liquidAccounts(); track a.id) {
+            <option [value]="a.id">{{ a.name }} ••{{ a.number.slice(-4) }} · {{ fmt(a.balance, { decimals: false }) }}</option>
+          }
+        </select>
+      </div>
+      @if (payError() || (payOption() === 'other' && payOther() !== null && payValidation())) {
+        <div class="callout danger"><nx-icon name="circle-alert" [size]="18" /><div><p>{{ payError() || payValidation() }}</p></div></div>
+      } @else if (payOption() === 'min') {
+        <p class="tip"><nx-icon name="info" [size]="14" /> Paying only the minimum avoids a late fee, but interest is charged on the rest.</p>
+      }
+    </div>
+  }
+  @if (!payResult() && creditCard()) {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="payOpen.set(false)" [disabled]="payBusy()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitPay()" [disabled]="payBusy() || !!payValidation()">
+        @if (payBusy()) {
+          <span class="spinner"></span> Paying…
+        } @else {
+          Pay <nx-money [value]="payAmount()" [animate]="false" [alwaysVisible]="true" />
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>
+
+<!-- Redeem points -->
+<nx-modal [(open)]="redeemOpen" title="Redeem reward points" subtitle="Turn points into statement credit" icon="gift" size="sm" [closable]="!redeemBusy()">
+  @if (creditCard(); as c) {
+    <div class="redeem">
+      <div class="redeem-hero">
+        <span>{{ (c.rewardPoints ?? 0).toLocaleString('en-IN') }} points</span>
+        <nx-icon name="arrow-right" [size]="18" />
+        <strong><nx-money [value]="redeemValue()" [animate]="false" [alwaysVisible]="true" /></strong>
+      </div>
+      <p class="modal-text">1 point = ₹{{ pointValue.toFixed(2) }}. The credit comes off your next card bill straight away.</p>
+    </div>
+  }
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="redeemOpen.set(false)" [disabled]="redeemBusy()">Cancel</button>
+    <button class="btn btn-primary" (click)="redeem()" [disabled]="redeemBusy()">
+      @if (redeemBusy()) {
+        <span class="spinner"></span> Redeeming…
+      } @else {
+        Redeem all points
+      }
+    </button>
+  </footer>
+</nx-modal>
