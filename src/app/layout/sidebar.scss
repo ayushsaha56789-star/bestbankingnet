@@ -244,3 +244,10 @@
 :host(.mobile.open) {
   transform: none;
 }
+
+// Short viewports: give the navigation priority over the promo card.
+@media (max-height: 940px) {
+  .promo {
+    display: none;
+  }
+}

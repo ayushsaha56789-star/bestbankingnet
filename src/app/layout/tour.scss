@@ -1,0 +1,109 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+}
+.catcher {
+  position: absolute;
+  inset: 0;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+}
+.spot {
+  position: absolute;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 9999px var(--overlay),
+    0 0 0 2px var(--brand),
+    0 0 0 8px var(--ring);
+  pointer-events: none;
+  transition:
+    top 420ms var(--ease-out),
+    left 420ms var(--ease-out),
+    width 420ms var(--ease-out),
+    height 420ms var(--ease-out);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--brand);
+    animation: pulse-ring 2s var(--ease) infinite;
+  }
+}
+.pop {
+  position: absolute;
+  width: 340px;
+  padding: 18px 18px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  transition:
+    top 420ms var(--ease-out),
+    left 420ms var(--ease-out);
+  animation: scale-in 320ms var(--ease-out) both;
+  outline: none;
+  h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 12px 0 6px;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+  &.sheet {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  &.centred:not(.sheet) {
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--hairline), 0 30px 80px -20px rgba(106, 76, 226, 0.45);
+  }
+}
+.pop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .count {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--brand);
+  }
+}
+.pop-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+.dots {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  button {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    transition: all 300ms var(--ease-out);
+    &.done {
+      background: color-mix(in srgb, var(--brand) 45%, transparent);
+    }
+    &.on {
+      width: 18px;
+      background: var(--brand);
+    }
+  }
+}

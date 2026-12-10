@@ -135,13 +135,13 @@
 
   <div class="cover-stats">
     <div class="cover-stat"><div class="k">Phases</div><div class="v">12</div></div>
-    <div class="cover-stat"><div class="k">Completed</div><div class="v">3</div></div>
+    <div class="cover-stat"><div class="k">Completed</div><div class="v">4</div></div>
     <div class="cover-stat"><div class="k">In progress</div><div class="v">3</div></div>
     <div class="cover-stat"><div class="k">Screens</div><div class="v">15</div></div>
   </div>
   <div class="cover-progress">
-    <div class="bar"><span style="width: 25%"></span></div>
-    <div class="cover-meta"><span>Overall progress · 3 of 12 phases complete (25%)</span><span>Version 1.0 · 10 December 2026</span></div>
+    <div class="bar"><span style="width: 33%"></span></div>
+    <div class="cover-meta"><span>Overall progress · 4 of 12 phases complete (33%)</span><span>Version 1.1 · 10 December 2026</span></div>
   </div>
 </section>
 
@@ -264,12 +264,12 @@
     <div class="rm"><div class="n">1</div><div><div class="t">Design system &amp; core services</div><div class="d">Tokens, themes, storage, i18n, auth, onboarding, BankStore, mock API, seed data</div></div><span class="badge done">Done</span></div>
     <div class="rm"><div class="n">2</div><div><div class="t">Shared UI kit</div><div class="d">Icons, money, modal, toasts, avatar, bank card, 5 chart types, pipes, directives</div></div><span class="badge done">Done</span></div>
     <div class="rm is-wip"><div class="n">3</div><div><div class="t">Public screens</div><div class="d">Landing page, login with OTP, 4-step registration</div></div><span class="badge wip">In progress</span></div>
-    <div class="rm is-wip"><div class="n">4</div><div><div class="t">App shell &amp; navigation</div><div class="d">Sidebar, top bar, mobile bottom bar, command palette, view transitions</div></div><span class="badge wip">In progress</span></div>
+    <div class="rm"><div class="n">4</div><div><div class="t">App shell &amp; navigation</div><div class="d">Sidebar, top bar, mobile bottom bar, command palette, view transitions</div></div><span class="badge done">Done</span></div>
     <div class="rm is-wip"><div class="n">5</div><div><div class="t">Dashboard</div><div class="d">Balance hero, quick actions, stats, cash flow, spending, bills, goals</div></div><span class="badge wip">In progress</span></div>
     <div class="rm is-todo"><div class="n">6</div><div><div class="t">Money movement</div><div class="d">Accounts &amp; statements, guided transfers, UPI, bill payments</div></div><span class="badge todo">Planned</span></div>
     <div class="rm is-todo"><div class="n">7</div><div><div class="t">Cards &amp; savings</div><div class="d">Card controls, freeze, limits; savings goals, FD calculator</div></div><span class="badge todo">Planned</span></div>
     <div class="rm is-todo"><div class="n">8</div><div><div class="t">Analytics &amp; Nexa AI</div><div class="d">Spending analytics, budgets, AI financial assistant</div></div><span class="badge todo">Planned</span></div>
-    <div class="rm is-todo"><div class="n">9</div><div><div class="t">Onboarding, Help &amp; Settings</div><div class="d">Welcome flow, product tour, Help Center, FAQs, settings</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm is-wip"><div class="n">9</div><div><div class="t">Onboarding, Help &amp; Settings</div><div class="d">Welcome flow, product tour, Help Center, FAQs, settings</div></div><span class="badge wip">In progress</span></div>
     <div class="rm is-todo"><div class="n">10</div><div><div class="t">Quality &amp; polish</div><div class="d">Visual QA at 4 widths × 2 themes, accessibility, performance</div></div><span class="badge todo">Planned</span></div>
     <div class="rm is-todo"><div class="n">11</div><div><div class="t">Backend integration</div><div class="d">Spring Boot REST API + MySQL behind the existing contract</div></div><span class="badge todo">Future</span></div>
   </div>
@@ -397,17 +397,17 @@
   </div>
 
   <!-- Phase 4 -->
-  <div class="phase is-wip">
-    <div class="phase-head"><div class="phase-num">4</div><div><h3>App shell &amp; navigation</h3><div class="goal">Goal: a frame that makes every page easy to reach on any device.</div></div><span class="badge wip">In progress</span></div>
+  <div class="phase">
+    <div class="phase-head"><div class="phase-num">4</div><div><h3>App shell &amp; navigation</h3><div class="goal">Goal: a frame that makes every page easy to reach on any device.</div></div><span class="badge done">Done</span></div>
     <div class="phase-body"><div class="cols">
       <ul class="tasks">
         <li class="ok">Lazy-loaded routes with guards, page titles and view transitions</li>
-        <li>Sidebar: grouped navigation (Overview, Payments, Products, Support), collapsible to an icon rail, promo card</li>
-        <li>Top bar: page title, search, notifications dropdown, theme toggle, language menu, profile menu</li>
-        <li>Mobile: bottom tab bar (Home, Pay, Cards, Insights, More) and a "More" drawer</li>
-        <li>Command palette (Ctrl + K): pages, transactions and help articles</li>
-        <li>Skeleton loading while data loads; ambient gradient background</li>
-        <li>Welcome flow and spotlight tour mounted in the shell</li>
+        <li class="ok">Sidebar: grouped navigation (Overview, Payments, Products, Support), collapsible to an icon rail, promo card</li>
+        <li class="ok">Top bar: page title, search, notifications dropdown, theme toggle, language menu, profile menu</li>
+        <li class="ok">Mobile: bottom tab bar (Home, Pay, a raised Scan button, Cards, More) and a "More" drawer</li>
+        <li class="ok">Command palette (Ctrl + K): pages, transactions and help articles</li>
+        <li class="ok">Skeleton loading while data loads; ambient gradient background</li>
+        <li class="ok">Welcome flow and spotlight tour mounted in the shell</li>
       </ul>
       <div class="side">
         <h4>Produces</h4>
@@ -532,14 +532,14 @@
   </div>
 
   <!-- Phase 9 -->
-  <div class="phase is-todo">
-    <div class="phase-head"><div class="phase-num">9</div><div><h3>Onboarding, Help Center &amp; Settings</h3><div class="goal">Goal: a brand-new user never feels lost.</div></div><span class="badge todo">Planned</span></div>
+  <div class="phase is-wip">
+    <div class="phase-head"><div class="phase-num">9</div><div><h3>Onboarding, Help Center &amp; Settings</h3><div class="goal">Goal: a brand-new user never feels lost.</div></div><span class="badge wip">In progress</span></div>
     <div class="phase-body"><div class="cols">
       <div>
         <h4>First-time onboarding</h4>
         <ul class="tasks">
-          <li>Welcome flow: intro → choose theme → choose language → offer the tour</li>
-          <li>Spotlight product tour (7 steps) that resumes if interrupted</li>
+          <li class="ok">Welcome flow: intro → choose theme → choose language → offer the tour</li>
+          <li class="ok">Spotlight product tour (7 steps) that resumes if interrupted</li>
           <li>Getting-started checklist that ticks itself off as tasks are done</li>
           <li>Tooltips on banking terms: IFSC, IMPS, NEFT, RTGS, MPIN, CVV, and so on</li>
         </ul>
@@ -653,7 +653,7 @@
 
   <div class="callout"><b>Assumptions:</b> All people, account numbers, IFSC codes and references are fictional; merchant names appear only to make the data realistic. A newly registered user sees the demo dataset under their own name, so every screen has data. Hindi covers navigation, the dashboard and common actions; longer content stays in English for now.</div>
 
-  <div class="foot"><span>NexaBank · Project Plan &amp; Phase Breakdown</span><span>v1.0 · 10 Dec 2026</span></div>
+  <div class="foot"><span>NexaBank · Project Plan &amp; Phase Breakdown</span><span>v1.1 · 10 Dec 2026</span></div>
 </section>
 
 </body>

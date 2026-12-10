@@ -1,0 +1,114 @@
+@if (onboarding.welcomeOpen()) {
+  <div class="backdrop" animate.enter="anim-fade-in" animate.leave="anim-fade-out"></div>
+  <div class="wrap">
+    <div class="wl" role="dialog" aria-modal="true" aria-labelledby="wl-title" animate.enter="wl-in" animate.leave="wl-out">
+      <div class="art" aria-hidden="true">
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="orb o3"></div>
+        <div class="art-inner">
+          @switch (step()) {
+            @case (0) {
+              <div class="glyph" animate.enter="anim-scale-in"><nx-logo [size]="64" [wordmark]="false" /></div>
+            }
+            @case (1) {
+              <div class="glyph" animate.enter="anim-scale-in"><nx-icon [name]="theme.isDark() ? 'moon' : 'sun'" [size]="44" /></div>
+            }
+            @case (2) {
+              <div class="glyph lang" animate.enter="anim-scale-in">{{ i18n.lang() === 'hi' ? 'अ' : 'Aa' }}</div>
+            }
+            @default {
+              <div class="glyph" animate.enter="anim-scale-in"><nx-icon name="compass" [size]="44" /></div>
+            }
+          }
+        </div>
+        <div class="stepper">
+          @for (s of steps; track s; let i = $index) {
+            <span [class.on]="i === step()" [class.done]="i < step()"></span>
+          }
+        </div>
+      </div>
+
+      <div class="body">
+        @switch (step()) {
+          @case (0) {
+            <div class="pane" animate.enter="anim-fade-up">
+              <span class="eyebrow">Welcome to NexaBank</span>
+              <h2 id="wl-title">Hi {{ firstName() }}, your account is ready</h2>
+              <p class="lead">Let’s set things up the way you like. It takes about 30 seconds.</p>
+              <ul class="perks">
+                @for (p of perks; track p.title) {
+                  <li>
+                    <span class="icon-tile sm"><nx-icon [name]="p.icon" [size]="17" /></span>
+                    <span><b>{{ p.title }}</b><small>{{ p.body }}</small></span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          @case (1) {
+            <div class="pane" animate.enter="anim-fade-up">
+              <span class="eyebrow">Step 2 of 4 · {{ 'common.theme' | t }}</span>
+              <h2 id="wl-title">Pick your look</h2>
+              <p class="lead">You can change this any time from the top bar.</p>
+              <div class="choices three" role="radiogroup" aria-label="Theme">
+                @for (t of themes; track t.id) {
+                  <button class="choice" role="radio" [attr.aria-checked]="theme.preference() === t.id" [class.on]="theme.preference() === t.id" (click)="setTheme(t.id, $event)">
+                    <span class="preview" [attr.data-p]="t.id"><i></i><i></i><i></i></span>
+                    <span class="row-between">
+                      <b><nx-icon [name]="t.icon" [size]="15" /> {{ t.label }}</b>
+                      <span class="tick"><nx-icon name="check" [size]="12" /></span>
+                    </span>
+                    <small>{{ t.sub }}</small>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @case (2) {
+            <div class="pane" animate.enter="anim-fade-up">
+              <span class="eyebrow">Step 3 of 4 · {{ 'common.language' | t }}</span>
+              <h2 id="wl-title">{{ i18n.lang() === 'hi' ? 'अपनी भाषा चुनें' : 'Choose your language' }}</h2>
+              <p class="lead">Menus and labels will appear in the language you choose.</p>
+              <div class="choices" role="radiogroup" aria-label="Language">
+                @for (l of languages; track l.code) {
+                  <button class="choice lang-choice" role="radio" [attr.aria-checked]="i18n.lang() === l.code" [class.on]="i18n.lang() === l.code" (click)="setLang(l.code)">
+                    <span class="lang-glyph">{{ l.code === 'hi' ? 'अ' : 'A' }}</span>
+                    <span class="grow"><b>{{ l.native }}</b><small>{{ l.label }}</small></span>
+                    <span class="tick"><nx-icon name="check" [size]="12" /></span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @default {
+            <div class="pane" animate.enter="anim-fade-up">
+              <span class="eyebrow">Step 4 of 4 · Quick tour</span>
+              <h2 id="wl-title">Want a quick look around?</h2>
+              <p class="lead">A 1-minute tour shows you where everything is: your balance, payments, search, alerts and Nexa AI.</p>
+              <div class="tour-card">
+                <span class="icon-tile solid"><nx-icon name="circle-play" [size]="20" /></span>
+                <span><b>7 short steps</b><small>Skip whenever you like, or replay it from the profile menu.</small></span>
+              </div>
+            </div>
+          }
+        }
+
+        <footer class="foot">
+          @if (step() > 0) {
+            <button class="btn btn-ghost" (click)="back()"><nx-icon name="arrow-left" [size]="16" /> {{ 'common.back' | t }}</button>
+          } @else {
+            <button class="btn btn-ghost" (click)="finish(false)">{{ 'common.skip' | t }}</button>
+          }
+          <span class="grow"></span>
+          @if (step() < 3) {
+            <button class="btn btn-primary" (click)="next()">{{ 'common.continue' | t }} <nx-icon name="arrow-right" [size]="16" /></button>
+          } @else {
+            <button class="btn btn-secondary" (click)="finish(false)">I’ll explore myself</button>
+            <button class="btn btn-primary" (click)="finish(true)">Show me around <nx-icon name="arrow-right" [size]="16" /></button>
+          }
+        </footer>
+      </div>
+    </div>
+  </div>
+}

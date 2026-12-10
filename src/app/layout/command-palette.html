@@ -1,0 +1,66 @@
+@if (layout.paletteOpen()) {
+  <div class="backdrop" animate.enter="anim-fade-in" animate.leave="anim-fade-out" (click)="close()"></div>
+  <div class="cp" role="dialog" aria-modal="true" aria-label="Search and commands" animate.enter="cp-in" animate.leave="cp-out">
+    <div class="cp-search">
+      <nx-icon name="search" [size]="20" />
+      <input
+        #q
+        type="text"
+        [value]="query()"
+        (input)="onInput(q.value)"
+        (keydown)="onKey($event)"
+        [placeholder]="'Search pages, people, transactions, help…'"
+        aria-label="Search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cp-list"
+        [attr.aria-activedescendant]="results()[active()]?.id"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="kbd esc" (click)="close()" aria-label="Close">Esc</button>
+    </div>
+
+    <div class="cp-list" id="cp-list" role="listbox" #list>
+      @for (g of groups(); track g.name) {
+        <p class="cp-group">{{ g.name }}</p>
+        @for (r of g.items; track r.item.id) {
+          <button
+            class="cp-item"
+            role="option"
+            [id]="r.item.id"
+            [class.active]="r.index === active()"
+            [attr.aria-selected]="r.index === active()"
+            (mouseenter)="active.set(r.index)"
+            (click)="r.item.run()"
+          >
+            <span class="icon-tile sm" [attr.data-tone]="r.item.tone ?? null"><nx-icon [name]="r.item.icon" [size]="17" /></span>
+            <span class="grow cp-text">
+              <b>{{ r.item.label }}</b>
+              @if (r.item.sub) {
+                <small>{{ r.item.sub }}</small>
+              }
+            </span>
+            @if (r.item.trailing) {
+              <span class="cp-trail num" [class.pos]="r.item.tone === 'pos'">{{ r.item.trailing }}</span>
+            }
+            <nx-icon name="corner-down-left" [size]="15" class="enter" />
+          </button>
+        }
+      } @empty {
+        <div class="cp-empty">
+          <span class="icon-tile lg"><nx-icon name="search" [size]="24" /></span>
+          <b>No results for “{{ query() }}”</b>
+          <p>Try a payee name, a merchant like “Swiggy”, or a question like “UPI limit”.</p>
+        </div>
+      }
+    </div>
+
+    <footer class="cp-foot">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> to navigate</span>
+      <span><kbd class="kbd">↵</kbd> to select</span>
+      <span class="grow"></span>
+      <span class="brand-mark"><nx-icon name="sparkles" [size]="14" /> {{ 'nav.assistant' | t }} can answer questions too</span>
+    </footer>
+  </div>
+}

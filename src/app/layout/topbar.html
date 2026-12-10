@@ -19,7 +19,7 @@
   <div class="actions">
     <!-- Language -->
     <div class="anchor hide-sm" (nxClickOutside)="close('language')">
-      <button class="icon-btn" (click)="toggle('language')" [class.on]="menu() === 'language'" [nxTooltip]="menu() ? '' : ('common.language' | t)" tooltipPlacement="bottom" aria-haspopup="menu" [attr.aria-expanded]="menu() === 'language'">
+      <button class="icon-btn" (click)="toggle('language')" [class.on]="menu() === 'language'" [attr.aria-label]="'common.language' | t" aria-haspopup="menu" [attr.aria-expanded]="menu() === 'language'">
         <nx-icon name="languages" [size]="19" />
       </button>
       @if (menu() === 'language') {
@@ -48,7 +48,7 @@
 
     <!-- Notifications -->
     <div class="anchor" (nxClickOutside)="close('notifications')">
-      <button class="icon-btn" data-tour="notifications" (click)="toggle('notifications')" [class.on]="menu() === 'notifications'" [nxTooltip]="menu() ? '' : ('common.notifications' | t)" tooltipPlacement="bottom" aria-haspopup="dialog" [attr.aria-expanded]="menu() === 'notifications'">
+      <button class="icon-btn" data-tour="notifications" (click)="toggle('notifications')" [class.on]="menu() === 'notifications'" [attr.aria-label]="'common.notifications' | t" aria-haspopup="dialog" [attr.aria-expanded]="menu() === 'notifications'">
         <nx-icon name="bell" [size]="19" />
         @if (store.unreadCount()) {
           <span class="count">{{ store.unreadCount() > 9 ? '9+' : store.unreadCount() }}</span>

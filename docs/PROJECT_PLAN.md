@@ -114,7 +114,7 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 
 **Done when:** a new user can register, log in and land on the dashboard.
 
-### Phase 4 — App shell & navigation 🔄
+### Phase 4 — App shell & navigation ✅
 - Sidebar: grouped navigation, collapsible to an icon rail, promo card.
 - Top bar: page title, search, notifications dropdown, theme toggle, language menu, profile menu.
 - Mobile: bottom tab bar plus a "More" drawer.
