@@ -123,7 +123,7 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 
 **Done when:** navigation works on desktop, tablet (icon rail) and mobile (bottom bar).
 
-### Phase 5 — Dashboard 🔄
+### Phase 5 — Dashboard ✅
 - Greeting and a hero balance card (aurora gradient, count-up, privacy toggle, monthly change).
 - Quick actions: send, UPI, scan QR, pay bills, add money, cards.
 - Income / expense / savings stat tiles with sparklines.
@@ -132,6 +132,8 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 - Getting-started checklist and a Nexa AI insight card.
 
 **Done when:** every widget is driven by the store and updates after a transfer or payment.
+
+_Note: until Phase 3 ships the real login, the landing and login pages carry a temporary "Enter the demo" button that signs in as the demo user._
 
 ### Phase 6 — Money movement ⏳
 - **Accounts:** account switcher, details (account number shown on request, copy, IFSC tooltip), statements downloadable as CSV, full transaction list with search and filters, transaction detail and receipt, Fixed Deposit view.

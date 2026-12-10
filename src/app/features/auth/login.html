@@ -1,0 +1,179 @@
+<nx-auth-shell>
+  @switch (step()) {
+    @case ('credentials') {
+      <div class="step" animate.enter="step-in">
+        <span class="eyebrow-pill"><nx-icon name="shield-check" [size]="14" /> Secure sign in</span>
+        <h1 class="title">Welcome back</h1>
+        <p class="lead">Log in to manage your money, pay anyone by UPI and track every rupee.</p>
+
+        <button type="button" class="demo-card" (click)="useDemo()">
+          <span class="icon-tile sm solid"><nx-icon name="sparkles" [size]="16" /></span>
+          <span class="grow">
+            <b>Try the demo account</b>
+            <small>Fills in Aarav’s details: {{ demo.email }}</small>
+          </span>
+          <nx-icon name="chevron-right" [size]="18" class="muted" />
+        </button>
+
+        <div class="or"><span>or sign in with email</span></div>
+
+        <form class="form" (submit)="$event.preventDefault(); submit()" novalidate>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <div class="input-wrap">
+              <nx-icon name="mail" [size]="18" />
+              <input
+                id="login-email"
+                class="input"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [value]="email()"
+                (input)="onInput(email, $event)"
+                [class.invalid]="touched() && !!emailError()"
+                [attr.aria-invalid]="touched() && !!emailError()"
+                aria-describedby="login-email-err"
+              />
+            </div>
+            @if (touched() && emailError()) {
+              <span class="error" id="login-email-err"><nx-icon name="circle-alert" [size]="13" /> {{ emailError() }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="login-password">Password</label>
+              <button type="button" class="link-btn sm" (click)="openForgot()">Forgot password?</button>
+            </div>
+            <div class="input-wrap">
+              <nx-icon name="lock" [size]="18" />
+              <input
+                id="login-password"
+                class="input has-suffix"
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                [value]="password()"
+                (input)="onInput(password, $event)"
+                [class.invalid]="touched() && !!passwordError()"
+                [attr.aria-invalid]="touched() && !!passwordError()"
+              />
+              <button type="button" class="icon-btn sm suffix" (click)="showPassword.update((v) => !v)" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+                <nx-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+              </button>
+            </div>
+            @if (touched() && passwordError()) {
+              <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ passwordError() }}</span>
+            }
+          </div>
+
+          <label class="check">
+            <input type="checkbox" [checked]="remember()" (change)="remember.set($any($event.target).checked)" />
+            <span>Keep me signed in on this device</span>
+          </label>
+
+          @if (error()) {
+            <div class="callout warn" role="alert" animate.enter="anim-fade-in"><nx-icon name="triangle-alert" [size]="18" /><span>{{ error() }}</span></div>
+          }
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit" [disabled]="busy()">
+            @if (busy()) {
+              <span class="spinner"></span> Checking details…
+            } @else {
+              Continue <nx-icon name="arrow-right" [size]="18" />
+            }
+          </button>
+        </form>
+
+        <p class="switch-line">New to NexaBank? <a routerLink="/register" class="link-strong">Open a free account</a></p>
+      </div>
+    }
+
+    @case ('otp') {
+      <div class="step" animate.enter="step-in">
+        <button type="button" class="btn btn-ghost btn-sm back" (click)="back()"><nx-icon name="arrow-left" [size]="16" /> Back</button>
+        <span class="otp-badge"><nx-icon name="smartphone" [size]="26" /></span>
+        <h1 class="title">Verify it’s you</h1>
+        <p class="lead">We sent a 6-digit code to <b>{{ maskedEmail() }}</b> and your registered mobile. It expires in 10 minutes.</p>
+
+        <form class="form" (submit)="$event.preventDefault(); verify()" novalidate>
+          <nx-otp-input [(value)]="otp" [invalid]="otpInvalid()" [disabled]="busy()" (completed)="verify($event)" />
+
+          @if (error()) {
+            <span class="error-line" role="alert"><nx-icon name="circle-alert" [size]="14" /> {{ error() }}</span>
+          }
+
+          <div class="callout brand">
+            <nx-icon name="info" [size]="18" />
+            <span class="grow">This is a demo, so no real message is sent. Use code <b class="num">{{ demo.otp }}</b>.</span>
+            <button type="button" class="link-btn sm" (click)="fillDemoOtp()">Fill it in</button>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit" [disabled]="busy() || otp().length < 6">
+            @if (busy()) {
+              <span class="spinner"></span> Verifying…
+            } @else {
+              Verify &amp; sign in <nx-icon name="shield-check" [size]="18" />
+            }
+          </button>
+
+          <p class="resend">
+            Didn’t get it?
+            @if (resendIn() > 0) {
+              <span class="muted">Resend in <b class="num">0:{{ resendIn().toString().padStart(2, '0') }}</b></span>
+            } @else {
+              <button type="button" class="link-btn" (click)="resend()">Resend code</button>
+            }
+          </p>
+        </form>
+      </div>
+    }
+  }
+
+  <div auth-art class="art-content">
+    <div class="card-stack">
+      <nx-bank-card class="c2" [card]="cards[1]" [tilt]="false" />
+      <nx-bank-card class="c1" [card]="cards[0]" />
+    </div>
+    <div class="art-chip chip-a"><span class="ci pos"><nx-icon name="arrow-down-left" [size]="15" /></span><span><small>Salary credited</small><b>+₹1,26,480</b></span></div>
+    <div class="art-chip chip-b"><span class="ci brand"><nx-icon name="piggy-bank" [size]="15" /></span><span><small>Japan trip 2027</small><b>41% saved</b></span></div>
+    <h2 class="art-title">Your money, beautifully organised.</h2>
+    <p class="art-lead">Instant UPI, smart insights and cards you control from one place.</p>
+    <ul class="art-points">
+      <li><nx-icon name="zap" [size]="16" /> UPI payments in under 2 seconds</li>
+      <li><nx-icon name="snowflake" [size]="16" /> Freeze and unfreeze cards instantly</li>
+      <li><nx-icon name="sparkles" [size]="16" /> Nexa AI spots savings for you</li>
+    </ul>
+  </div>
+</nx-auth-shell>
+
+<nx-modal [(open)]="forgotOpen" title="Reset your password" subtitle="We’ll email you a secure link" icon="key-round" size="sm">
+  @if (!resetSent()) {
+    <form class="form" (submit)="$event.preventDefault(); sendReset()" novalidate>
+      <div class="field">
+        <label for="reset-email">Email address</label>
+        <div class="input-wrap">
+          <nx-icon name="mail" [size]="18" />
+          <input id="reset-email" class="input" type="email" placeholder="you@example.com" [value]="resetEmail()" (input)="resetEmail.set($any($event.target).value)" [class.invalid]="resetTouched() && !!resetError()" />
+        </div>
+        @if (resetTouched() && resetError()) {
+          <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ resetError() }}</span>
+        }
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="resetBusy()">
+        @if (resetBusy()) {
+          <span class="spinner"></span> Sending…
+        } @else {
+          Send reset link
+        }
+      </button>
+    </form>
+  } @else {
+    <div class="sent" animate.enter="anim-fade-in">
+      <span class="icon-tile lg" data-tone="pos"><nx-icon name="mail" [size]="24" /></span>
+      <h3>Check your inbox</h3>
+      <p class="muted">If an account exists for <b>{{ resetEmail() }}</b>, a reset link is on its way. For the demo, the password is <b class="num">{{ demo.password }}</b>.</p>
+      <button class="btn btn-secondary btn-block" (click)="forgotOpen.set(false)">Back to sign in</button>
+    </div>
+  }
+</nx-modal>

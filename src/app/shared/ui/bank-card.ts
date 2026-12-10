@@ -74,7 +74,7 @@ let chipSeq = 0;
             <div class="sig-strip"><em>{{ card().holder }}</em></div>
             <div class="cvv"><small>CVV</small><strong class="num">{{ revealed() ? card().cvv : '•••' }}</strong></div>
           </div>
-          <p class="fine">This card is property of NexaBank Ltd. If found, please return to any NexaBank branch or call 1800 266 6392. Use is subject to the cardholder agreement.</p>
+          <p class="fine">This card is property of NexaBank Ltd. If found, please return to any NexaBank branch or call 1800 000 0000. Use is subject to the cardholder agreement.</p>
         </div>
       </div>
     </div>

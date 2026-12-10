@@ -54,6 +54,12 @@ export class AuthService {
     });
   }
 
+  /** Used by the register flow to stop duplicate sign-ups early. */
+  emailExists(email: string): boolean {
+    const e = email.trim().toLowerCase();
+    return e === DEMO_CREDENTIALS.email || this.storage.get<RegisteredUser[]>('users', []).some((u) => u.email.toLowerCase() === e);
+  }
+
   async register(user: RegisteredUser): Promise<void> {
     await delay(1100);
     const users = this.storage.get<RegisteredUser[]>('users', []);

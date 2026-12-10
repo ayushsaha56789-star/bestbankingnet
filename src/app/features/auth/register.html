@@ -1,0 +1,257 @@
+<nx-auth-shell [width]="460">
+  @if (!done()) {
+    <div class="reg-head">
+      <span class="eyebrow-pill"><nx-icon [name]="plans[plan()].icon" [size]="14" /> {{ plans[plan()].name }} · {{ plans[plan()].price }}</span>
+      <h1 class="title">Open your account</h1>
+      <p class="lead">It takes about 2 minutes. No paperwork, no branch visit.</p>
+    </div>
+
+    <ol class="stepper" aria-label="Sign-up progress">
+      @for (s of steps; track s.id; let i = $index) {
+        <li [class.done]="i < index()" [class.on]="i === index()">
+          <button type="button" (click)="goTo(i)" [disabled]="i >= index()" [attr.aria-current]="i === index() ? 'step' : null">
+            <span class="dot-n">
+              @if (i < index()) {
+                <nx-icon name="check" [size]="14" />
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="s-label">{{ s.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+    <div class="bar" role="progressbar" aria-label="Progress" [attr.aria-valuenow]="index() + 1" aria-valuemin="1" aria-valuemax="4">
+      <span [style.width.%]="((index() + 1) / steps.length) * 100"></span>
+    </div>
+
+    <form class="form" (submit)="$event.preventDefault(); next()" novalidate>
+      @switch (step()) {
+        @case ('about') {
+          <div class="step form" animate.enter="step-in">
+            <div class="two">
+              <div class="field">
+                <label for="r-first">First name</label>
+                <input id="r-first" class="input" autocomplete="given-name" placeholder="Diya" [value]="firstName()" (input)="set(firstName, $event)" [class.invalid]="!!err('firstName')" />
+                @if (err('firstName')) {
+                  <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('firstName') }}</span>
+                }
+              </div>
+              <div class="field">
+                <label for="r-last">Last name</label>
+                <input id="r-last" class="input" autocomplete="family-name" placeholder="Kapoor" [value]="lastName()" (input)="set(lastName, $event)" [class.invalid]="!!err('lastName')" />
+                @if (err('lastName')) {
+                  <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('lastName') }}</span>
+                }
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-dob">Date of birth</label>
+              <div class="input-wrap">
+                <nx-icon name="calendar" [size]="18" />
+                <input id="r-dob" class="input" type="date" autocomplete="bday" [max]="maxDob" min="1900-01-01" [value]="dob()" (input)="set(dob, $event)" [class.invalid]="!!err('dob')" />
+              </div>
+              @if (err('dob')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('dob') }}</span>
+              } @else {
+                <span class="hint">You need to be 18 or older. Should match your PAN card.</span>
+              }
+            </div>
+          </div>
+        }
+
+        @case ('contact') {
+          <div class="step form" animate.enter="step-in">
+            <div class="field">
+              <label for="r-email">Email address</label>
+              <div class="input-wrap">
+                <nx-icon name="mail" [size]="18" />
+                <input id="r-email" class="input" type="email" autocomplete="email" placeholder="you@example.com" [value]="email()" (input)="set(email, $event)" [class.invalid]="!!err('email')" />
+              </div>
+              @if (err('email')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('email') }}</span>
+                @if (err('email').includes('already')) {
+                  <a class="link-btn sm" routerLink="/login" [queryParams]="{ email: email() }">Log in instead <nx-icon name="arrow-right" [size]="14" /></a>
+                }
+              }
+            </div>
+            <div class="field">
+              <label for="r-phone">Mobile number</label>
+              <div class="input-wrap phone">
+                <span class="prefix">🇮🇳 +91</span>
+                <input id="r-phone" class="input" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90000 00000" [value]="phone()" (input)="setPhone($event)" [class.invalid]="!!err('phone')" />
+              </div>
+              @if (err('phone')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('phone') }}</span>
+              } @else {
+                <span class="hint">We’ll send a code to verify it. This also becomes your UPI number.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="r-city">City</label>
+              <select id="r-city" class="select" [value]="city()" (change)="set(city, $event)" [class.invalid]="!!err('city')">
+                <option value="" disabled>Select your city</option>
+                @for (c of cities; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select>
+              @if (err('city')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('city') }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @case ('verify') {
+          <div class="step form" animate.enter="step-in">
+            <p class="lead tight">Enter the 6-digit code we sent to <b>{{ maskedPhone() }}</b>.</p>
+            <nx-otp-input [(value)]="otp" [invalid]="otpInvalid()" [disabled]="busy()" (completed)="verify($event)" label="Mobile verification code" />
+            @if (error()) {
+              <span class="error-line" role="alert"><nx-icon name="circle-alert" [size]="14" /> {{ error() }}</span>
+            }
+            <div class="callout brand">
+              <nx-icon name="info" [size]="18" />
+              <span class="grow">Demo mode: no SMS is sent. Use code <b class="num">{{ demoOtp }}</b>.</span>
+              <button type="button" class="link-btn sm" (click)="fillDemoOtp()">Fill it in</button>
+            </div>
+            <p class="resend">
+              Didn’t get it?
+              @if (resendIn() > 0) {
+                <span class="muted">Resend in <b class="num">0:{{ resendIn().toString().padStart(2, '0') }}</b></span>
+              } @else {
+                <button type="button" class="link-btn" (click)="resend()">Resend code</button>
+              }
+              · <button type="button" class="link-btn" (click)="back()">Change number</button>
+            </p>
+          </div>
+        }
+
+        @case ('secure') {
+          <div class="step form" animate.enter="step-in">
+            <div class="field">
+              <label for="r-pass">Create a password</label>
+              <div class="input-wrap">
+                <nx-icon name="lock" [size]="18" />
+                <input id="r-pass" class="input has-suffix" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" placeholder="At least 8 characters" [value]="password()" (input)="set(password, $event)" [class.invalid]="!!err('password')" />
+                <button type="button" class="icon-btn sm suffix" (click)="showPassword.update((v) => !v)" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"><nx-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" /></button>
+              </div>
+              <div class="meter" [attr.data-tone]="strength().tone" aria-live="polite">
+                <div class="meter-bars">
+                  @for (n of [1, 2, 3, 4]; track n) {
+                    <i [class.on]="strength().score >= n"></i>
+                  }
+                </div>
+                <small>{{ password() ? strength().label : 'Password strength' }}</small>
+              </div>
+              <ul class="rules">
+                @for (c of strength().checks; track c.label) {
+                  <li [class.ok]="c.ok"><nx-icon [name]="c.ok ? 'circle-check' : 'circle-x'" [size]="14" /> {{ c.label }}</li>
+                }
+              </ul>
+              @if (err('password')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('password') }}</span>
+              }
+            </div>
+            <div class="field">
+              <label for="r-confirm">Confirm password</label>
+              <div class="input-wrap">
+                <nx-icon name="lock-keyhole" [size]="18" />
+                <input id="r-confirm" class="input" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" placeholder="Type it again" [value]="confirm()" (input)="set(confirm, $event)" [class.invalid]="!!err('confirm')" />
+                @if (confirm() && confirm() === password()) {
+                  <nx-icon name="circle-check" [size]="18" class="suffix ok-ink" />
+                }
+              </div>
+              @if (err('confirm')) {
+                <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('confirm') }}</span>
+              }
+            </div>
+            <label class="check">
+              <input type="checkbox" [checked]="terms()" (change)="terms.set($any($event.target).checked)" />
+              <span>I agree to the <a class="link-btn" href="#terms" (click)="$event.preventDefault(); termsOpen.update((v) => !v)">Terms &amp; Privacy Policy</a> and consent to a digital KYC check.</span>
+            </label>
+            @if (termsOpen()) {
+              <div class="terms-box" animate.enter="anim-fade-in">
+                NexaBank is a demo app. Your details stay in this browser’s local storage, are never sent anywhere and can be cleared from Settings at any time.
+              </div>
+            }
+            @if (err('terms')) {
+              <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ err('terms') }}</span>
+            }
+            @if (error()) {
+              <div class="callout warn" role="alert"><nx-icon name="triangle-alert" [size]="18" /><span>{{ error() }}</span></div>
+            }
+          </div>
+        }
+      }
+
+      <div class="nav-row">
+        @if (index() > 0 && step() !== 'verify') {
+          <button type="button" class="btn btn-secondary btn-lg" (click)="back()" [disabled]="busy()"><nx-icon name="arrow-left" [size]="18" /> Back</button>
+        }
+        <button class="btn btn-primary btn-lg grow" type="submit" [disabled]="busy() || (step() === 'verify' && otp().length < 6)">
+          @if (busy()) {
+            <span class="spinner"></span>
+            {{ step() === 'secure' ? 'Creating account…' : step() === 'verify' ? 'Verifying…' : 'Sending code…' }}
+          } @else {
+            @switch (step()) {
+              @case ('contact') {
+                Send verification code
+              }
+              @case ('verify') {
+                Verify number
+              }
+              @case ('secure') {
+                Create my account
+              }
+              @default {
+                Continue
+              }
+            }
+            <nx-icon name="arrow-right" [size]="18" />
+          }
+        </button>
+      </div>
+
+      @if (step() !== 'verify') {
+        <button type="button" class="autofill" (click)="autofill()"><nx-icon name="wand-sparkles" [size]="14" /> Fill with sample details</button>
+      }
+    </form>
+
+    <p class="switch-line">Already have an account? <a routerLink="/login" class="link-strong">Log in</a></p>
+  } @else {
+    <div class="success" animate.enter="step-in">
+      <div class="confetti" aria-hidden="true">
+        @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; track n) {
+          <i [style.--i]="n"></i>
+        }
+      </div>
+      <span class="success-badge"><nx-icon name="party-popper" [size]="34" /></span>
+      <h1 class="title">You’re all set, {{ firstName() }}!</h1>
+      <p class="lead">Your NexaBank account is open. Here’s what’s ready for you:</p>
+      <ul class="ready">
+        <li><span class="icon-tile sm" data-tone="pos"><nx-icon name="landmark" [size]="16" /></span><span><b>Savings account</b><small>Zero balance, 7% interest p.a.</small></span></li>
+        <li><span class="icon-tile sm" data-tone="info"><nx-icon name="at-sign" [size]="16" /></span><span><b>UPI ID</b><small>{{ firstName().toLowerCase() }}&#64;nexa</small></span></li>
+        <li><span class="icon-tile sm"><nx-icon name="credit-card" [size]="16" /></span><span><b>Virtual debit card</b><small>Use it online right away</small></span></li>
+      </ul>
+      <button class="btn btn-primary btn-lg btn-block" (click)="finish()">Go to my dashboard <nx-icon name="arrow-right" [size]="18" /></button>
+      <p class="switch-line">We’ll show you around with a quick tour.</p>
+    </div>
+  }
+
+  <div auth-art class="art-content">
+    <span class="art-glyph"><nx-icon name="rocket" [size]="44" /></span>
+    <h2 class="art-title">Join 2.4 million people banking smarter.</h2>
+    <p class="art-lead">Open a zero-balance account in minutes and get a virtual card instantly.</p>
+    <ul class="perk-list">
+      <li><span class="perk-ic"><nx-icon name="percent" [size]="18" /></span><span><b>7% interest</b><small>On savings, credited monthly</small></span></li>
+      <li><span class="perk-ic"><nx-icon name="credit-card" [size]="18" /></span><span><b>Instant virtual card</b><small>Ready the moment you sign up</small></span></li>
+      <li><span class="perk-ic"><nx-icon name="badge-percent" [size]="18" /></span><span><b>Zero hidden fees</b><small>No minimum balance, ever</small></span></li>
+      <li><span class="perk-ic"><nx-icon name="shield-check" [size]="18" /></span><span><b>Bank-grade security</b><small>Biometric login & instant freeze</small></span></li>
+    </ul>
+    <figure class="quote">
+      <blockquote>“Opened my account on the metro ride home. My UPI was working before my stop.”</blockquote>
+      <figcaption><span class="q-av">RN</span> Rohan Nair · Product designer, Kochi</figcaption>
+    </figure>
+  </div>
+</nx-auth-shell>

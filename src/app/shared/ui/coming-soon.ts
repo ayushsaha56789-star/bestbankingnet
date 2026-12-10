@@ -12,7 +12,10 @@ import { Icon } from './icon';
       <span class="badge brand">Phase {{ phase() }}</span>
       <h1 class="h2">{{ title() }}</h1>
       <p class="muted">This screen is scheduled for Phase {{ phase() }} of the NexaBank build plan.</p>
-      <a class="btn btn-primary" routerLink="/">Back to home</a>
+      <div class="row actions">
+        <ng-content />
+        <a class="btn btn-secondary" routerLink="/">Back to home</a>
+      </div>
     </div>
   `,
   styles: `
@@ -24,6 +27,11 @@ import { Icon } from './icon';
       gap: 14px;
       text-align: center;
       padding: 40px 20px;
+    }
+    .actions {
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

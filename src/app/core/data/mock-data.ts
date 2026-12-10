@@ -37,7 +37,7 @@ export const PROFILE: UserProfile = {
   firstName: 'Aarav',
   lastName: 'Sharma',
   email: 'aarav.sharma@nexamail.in',
-  phone: '+91 98450 43210',
+  phone: '+91 90000 00000',
   dob: '1994-08-17',
   pan: 'ABKPS4821L',
   address: '42, 5th Cross, Koramangala 4th Block',
@@ -167,7 +167,7 @@ const CARDS: BankCard[] = [
 
 const BILLERS: Biller[] = [
   { id: 'b1', category: 'electricity', provider: 'BESCOM', consumerNumber: '7704219983', nickname: 'Home electricity', amountDue: 2340, dueDate: daysFromNow(3), status: 'due', autopay: false },
-  { id: 'b2', category: 'mobile', provider: 'Jio Postpaid', consumerNumber: '98450 43210', nickname: 'My Jio', amountDue: 699, dueDate: daysFromNow(6), status: 'due', autopay: true },
+  { id: 'b2', category: 'mobile', provider: 'Jio Postpaid', consumerNumber: '90000 00000', nickname: 'My Jio', amountDue: 699, dueDate: daysFromNow(6), status: 'due', autopay: true },
   { id: 'b3', category: 'broadband', provider: 'ACT Fibernet', consumerNumber: '112093847', nickname: 'Home Wi-Fi', amountDue: 1180, dueDate: daysFromNow(-2), status: 'overdue', autopay: false },
   { id: 'b4', category: 'dth', provider: 'Tata Play', consumerNumber: '1029384756', nickname: 'Living room TV', amountDue: 420, dueDate: daysFromNow(14), status: 'due', autopay: false },
   { id: 'b5', category: 'gas', provider: 'Indraprastha Gas', consumerNumber: '6000193284', nickname: 'Kitchen gas', amountDue: 0, dueDate: daysFromNow(22), status: 'paid', autopay: true },

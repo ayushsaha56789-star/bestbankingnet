@@ -288,3 +288,29 @@ html.theme-vt {
     animation-delay: #{($i - 1) * 55}ms;
   }
 }
+
+// ── Scroll reveal (RevealDirective) ──
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 700ms var(--ease-out) var(--reveal-delay, 0ms);
+  &.in {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+// Our password fields have their own show/hide button; hide the browser's.
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

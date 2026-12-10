@@ -46,7 +46,7 @@ export class Sidebar {
   protected async invite(): Promise<void> {
     const code = 'NEXA-' + (this.store.profile()?.firstName ?? 'FRIEND').toUpperCase().slice(0, 5) + '250';
     try {
-      await navigator.clipboard.writeText(`Join me on NexaBank! Use code ${code} and we both get ₹250. https://nexabank.in/r/${code}`);
+      await navigator.clipboard.writeText(`Join me on NexaBank! Use code ${code} and we both get ₹250. https://example.com/nexabank/r/${code}`);
       this.toast.success('Invite link copied', `Share code ${code} — you both get ₹250 after their first UPI payment.`);
     } catch {
       this.toast.info(`Your invite code is ${code}`, 'Share it with friends — you both get ₹250.');
