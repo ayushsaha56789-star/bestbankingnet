@@ -135,13 +135,13 @@
 
   <div class="cover-stats">
     <div class="cover-stat"><div class="k">Phases</div><div class="v">12</div></div>
-    <div class="cover-stat"><div class="k">Completed</div><div class="v">6</div></div>
-    <div class="cover-stat"><div class="k">In progress</div><div class="v">1</div></div>
+    <div class="cover-stat"><div class="k">Completed</div><div class="v">7</div></div>
+    <div class="cover-stat"><div class="k">In progress</div><div class="v">2</div></div>
     <div class="cover-stat"><div class="k">Screens</div><div class="v">15</div></div>
   </div>
   <div class="cover-progress">
-    <div class="bar"><span style="width: 50%"></span></div>
-    <div class="cover-meta"><span>Overall progress · 6 of 12 phases complete (50%)</span><span>Version 1.3 · 10 December 2026</span></div>
+    <div class="bar"><span style="width: 58%"></span></div>
+    <div class="cover-meta"><span>Overall progress · 7 of 12 phases complete (58%)</span><span>Version 1.4 · 10 December 2026</span></div>
   </div>
 </section>
 
@@ -161,7 +161,7 @@
     <tr><td>Icons &amp; charts</td><td>Lucide icons through our own <code>&lt;nx-icon&gt;</code>; hand-built SVG charts (no chart library)</td></tr>
     <tr><td>Data &amp; persistence</td><td>Mock banking API with realistic latency; theme, language, onboarding progress, session and banking data saved in LocalStorage</td></tr>
     <tr><td>Backend (later)</td><td>Spring Boot REST API + MySQL, plugged in behind the <code>BankingApi</code> abstraction</td></tr>
-    <tr><td>Demo login</td><td><code>aarav.sharma@nexamail.in</code> · password <code>Nexa@2026</code> · OTP <code>246810</code></td></tr>
+    <tr><td>Demo login</td><td><code>aarav.sharma@example.com</code> · password <code>Nexa@2026</code> · OTP <code>246810</code> · transaction PIN <code>1234</code></td></tr>
   </table>
 
   <h3>Goals</h3>
@@ -266,8 +266,8 @@
     <div class="rm"><div class="n">3</div><div><div class="t">Public screens</div><div class="d">Landing page, login with OTP, 4-step registration</div></div><span class="badge done">Done</span></div>
     <div class="rm"><div class="n">4</div><div><div class="t">App shell &amp; navigation</div><div class="d">Sidebar, top bar, mobile bottom bar, command palette, view transitions</div></div><span class="badge done">Done</span></div>
     <div class="rm"><div class="n">5</div><div><div class="t">Dashboard</div><div class="d">Balance hero, quick actions, stats, cash flow, spending, bills, goals</div></div><span class="badge done">Done</span></div>
-    <div class="rm is-todo"><div class="n">6</div><div><div class="t">Money movement</div><div class="d">Accounts &amp; statements, guided transfers, UPI, bill payments</div></div><span class="badge todo">Planned</span></div>
-    <div class="rm is-todo"><div class="n">7</div><div><div class="t">Cards &amp; savings</div><div class="d">Card controls, freeze, limits; savings goals, FD calculator</div></div><span class="badge todo">Planned</span></div>
+    <div class="rm"><div class="n">6</div><div><div class="t">Money movement</div><div class="d">Accounts &amp; statements, guided transfers, UPI, bill payments</div></div><span class="badge done">Done</span></div>
+    <div class="rm is-wip"><div class="n">7</div><div><div class="t">Cards &amp; savings</div><div class="d">Card controls, freeze, limits; savings goals, FD calculator</div></div><span class="badge wip">In progress</span></div>
     <div class="rm is-todo"><div class="n">8</div><div><div class="t">Analytics &amp; Nexa AI</div><div class="d">Spending analytics, budgets, AI financial assistant</div></div><span class="badge todo">Planned</span></div>
     <div class="rm is-wip"><div class="n">9</div><div><div class="t">Onboarding, Help &amp; Settings</div><div class="d">Welcome flow, product tour, Help Center, FAQs, settings</div></div><span class="badge wip">In progress</span></div>
     <div class="rm is-todo"><div class="n">10</div><div><div class="t">Quality &amp; polish</div><div class="d">Visual QA at 4 widths × 2 themes, accessibility, performance</div></div><span class="badge todo">Planned</span></div>
@@ -430,7 +430,7 @@
         <li class="ok">Recent transactions with category icons and a detail view</li>
         <li class="ok">Upcoming bills, credit card summary and savings goals with progress</li>
         <li class="ok">Getting-started checklist and a Nexa AI insight card</li>
-        <li>"Add money" modal that credits the account (the button now opens the Accounts page, built in Phase 6)</li>
+        <li class="ok">"Add money" that credits the account (built in Phase 6 on the Accounts page)</li>
       </ul>
       <div class="side">
         <h4>Produces</h4>
@@ -441,36 +441,36 @@
   </div>
 
   <!-- Phase 6 -->
-  <div class="phase is-todo">
-    <div class="phase-head"><div class="phase-num">6</div><div><h3>Money movement</h3><div class="goal">Goal: real-feeling flows for moving money, with clear guidance.</div></div><span class="badge todo">Planned</span></div>
+  <div class="phase">
+    <div class="phase-head"><div class="phase-num">6</div><div><h3>Money movement</h3><div class="goal">Goal: real-feeling flows for moving money, with clear guidance.</div></div><span class="badge done">Done</span></div>
     <div class="phase-body"><div class="cols">
       <div>
         <h4>Accounts</h4>
         <ul class="tasks">
-          <li>Account switcher; details with account number shown on request, copy button, IFSC tooltip</li>
-          <li>Full transaction history with search, filters (date, category, type) and pagination</li>
-          <li>Transaction detail and receipt; download the statement as CSV</li>
-          <li>Fixed Deposit view with maturity details</li>
+          <li class="ok">Account switcher; details with account number shown on request, copy button, IFSC tooltip</li>
+          <li class="ok">Full transaction history with search, filters (date, category, type) and pagination</li>
+          <li class="ok">Transaction detail and receipt; download the statement as CSV</li>
+          <li class="ok">Fixed Deposit view with maturity details</li>
         </ul>
         <h4>Transfers (guided)</h4>
         <ul class="tasks">
-          <li>5 steps: recipient → amount and mode → review → authenticate → success receipt</li>
-          <li>Add-payee form with IFSC lookup and validation</li>
-          <li>IMPS / NEFT / RTGS explainer with limits and timings</li>
-          <li>Errors for insufficient balance and over-limit amounts</li>
+          <li class="ok">5 steps: recipient → amount and mode → review → authenticate → success receipt</li>
+          <li class="ok">Add-payee form with IFSC lookup and validation</li>
+          <li class="ok">IMPS / NEFT / RTGS explainer with limits and timings</li>
+          <li class="ok">Errors for insufficient balance and over-limit amounts</li>
         </ul>
       </div>
       <div>
         <h4>UPI</h4>
         <ul class="tasks">
-          <li>Your UPI ID and QR code; pay to a UPI ID or a contact</li>
-          <li>Mock QR scanner, request money, UPI PIN pad</li>
-          <li>UPI Lite and recent UPI activity</li>
+          <li class="ok">Your UPI ID and QR code; pay to a UPI ID or a contact</li>
+          <li class="ok">Mock QR scanner, request money, UPI PIN pad</li>
+          <li class="ok">UPI Lite and recent UPI activity</li>
         </ul>
         <h4>Bill payments</h4>
         <ul class="tasks">
-          <li>Category grid (10 types); saved billers with due / overdue status</li>
-          <li>Fetch bill → pay flow, AutoPay switches, add a biller, mobile recharge</li>
+          <li class="ok">Category grid (10 types); saved billers with due / overdue status</li>
+          <li class="ok">Fetch bill → pay flow, AutoPay switches, add a biller, mobile recharge</li>
         </ul>
         <div class="side" style="margin-top:3mm"><div class="box done-when"><b>Done when</b>Each flow changes balances, adds transactions and notifications, and shows a receipt.</div></div>
       </div>
@@ -478,8 +478,8 @@
   </div>
 
   <!-- Phase 7 -->
-  <div class="phase is-todo">
-    <div class="phase-head"><div class="phase-num">7</div><div><h3>Cards &amp; savings</h3><div class="goal">Goal: full control over cards and a motivating way to save.</div></div><span class="badge todo">Planned</span></div>
+  <div class="phase is-wip">
+    <div class="phase-head"><div class="phase-num">7</div><div><h3>Cards &amp; savings</h3><div class="goal">Goal: full control over cards and a motivating way to save.</div></div><span class="badge wip">In progress</span></div>
     <div class="phase-body"><div class="cols">
       <div>
         <h4>Cards</h4>
@@ -653,7 +653,7 @@
 
   <div class="callout"><b>Assumptions:</b> All people, account numbers, IFSC codes and references are fictional; merchant names appear only to make the data realistic. A newly registered user sees the demo dataset under their own name, so every screen has data. Hindi covers navigation, the dashboard and common actions; longer content stays in English for now.</div>
 
-  <div class="foot"><span>NexaBank · Project Plan &amp; Phase Breakdown</span><span>v1.3 · 10 Dec 2026</span></div>
+  <div class="foot"><span>NexaBank · Project Plan &amp; Phase Breakdown</span><span>v1.4 · 10 Dec 2026</span></div>
 </section>
 
 </body>
