@@ -1,0 +1,360 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Accounts</h1>
+      <p class="page-sub">Balances, account details and every transaction, in one place.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-secondary" (click)="statementOpen.set(true)"><nx-icon name="file-down" [size]="18" /> Statement</button>
+      <button class="btn btn-primary" (click)="openAdd()"><nx-icon name="plus" [size]="18" /> Add money</button>
+    </div>
+  </header>
+
+  <!-- Account switcher -->
+  <div class="switcher stagger" role="tablist" aria-label="Your accounts">
+    @for (a of store.accounts(); track a.id) {
+      <button
+        class="acc-tile"
+        role="tab"
+        [attr.aria-selected]="account()?.id === a.id"
+        [class.active]="account()?.id === a.id"
+        [style.--grad]="typeGrad[a.type]"
+        (click)="select(a)"
+      >
+        <span class="acc-top">
+          <span class="acc-ico"><nx-icon [name]="a.type === 'fixed-deposit' ? 'vault' : a.type === 'salary' ? 'wallet' : 'landmark'" [size]="18" /></span>
+          @if (a.primary) {
+            <span class="acc-tag">Primary</span>
+          }
+        </span>
+        <span class="acc-name">{{ a.name }}</span>
+        <span class="acc-num">{{ typeLabel[a.type] }} · {{ a.number | mask }}</span>
+        <span class="acc-bal"><nx-money [value]="a.balance" [split]="true" /></span>
+      </button>
+    }
+    <a class="acc-tile new" routerLink="/app/savings" [queryParams]="{ fd: 1 }">
+      <span class="acc-ico"><nx-icon name="plus" [size]="18" /></span>
+      <span class="acc-name">Open a fixed deposit</span>
+      <span class="acc-num">Earn up to 7.25% p.a.</span>
+    </a>
+  </div>
+
+  @if (account(); as a) {
+    <div class="overview">
+      <!-- Hero / details -->
+      <section class="card hero" [style.--grad]="typeGrad[a.type]">
+        <div class="hero-top">
+          <div>
+            <p class="hero-label">{{ isFd() ? 'Principal' : 'Available balance' }}</p>
+            <div class="hero-bal"><nx-money [value]="a.balance" [split]="true" /></div>
+            <p class="hero-sub">
+              {{ typeLabel[a.type] }} · {{ a.interestRate }}% p.a.
+              @if (!isFd()) {
+                <span class="dot-sep">·</span> Updated just now
+              }
+            </p>
+          </div>
+          @if (!isFd()) {
+            <div class="hero-spark" aria-hidden="true"><nx-sparkline [values]="trend()" color="#fff" [height]="56" /></div>
+          }
+        </div>
+
+        @if (!isFd()) {
+          <div class="hero-actions">
+            <button class="btn btn-white btn-sm" (click)="openAdd()"><nx-icon name="plus" [size]="16" /> Add money</button>
+            <a class="btn btn-glass btn-sm" routerLink="/app/transfers"><nx-icon name="send" [size]="16" /> Transfer</a>
+            <button class="btn btn-glass btn-sm" (click)="shareDetails()"><nx-icon name="share" [size]="16" /> Share details</button>
+          </div>
+        } @else {
+          <div class="hero-actions">
+            <a class="btn btn-white btn-sm" routerLink="/app/savings" [queryParams]="{ fd: 1 }"><nx-icon name="plus" [size]="16" /> New FD</a>
+            <a class="btn btn-glass btn-sm" routerLink="/app/help" [queryParams]="{ article: 'fixed-deposits' }"><nx-icon name="circle-help" [size]="16" /> How FDs work</a>
+          </div>
+        }
+      </section>
+
+      <section class="card details">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Account details</h3>
+            <p class="card-sub">{{ bankName() }} · {{ a.branch }}</p>
+          </div>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Account number</dt>
+            <dd>
+              <span class="num">{{ showNumber() ? a.number : (a.number | mask) }}</span>
+              <button class="icon-btn sm" (click)="showNumber.set(!showNumber())" [attr.aria-label]="showNumber() ? 'Hide account number' : 'Show account number'" [nxTooltip]="showNumber() ? 'Hide' : 'Show full number'">
+                <nx-icon [name]="showNumber() ? 'eye-off' : 'eye'" [size]="15" />
+              </button>
+              <button class="icon-btn sm" (click)="copy(a.number, 'Account number')" aria-label="Copy account number" nxTooltip="Copy"><nx-icon name="copy" [size]="15" /></button>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              IFSC
+              <span class="help-dot" [nxTooltip]="ifscTip()" tabindex="0" aria-label="What is IFSC?"><nx-icon name="info" [size]="13" /></span>
+            </dt>
+            <dd>
+              <span class="num">{{ a.ifsc }}</span>
+              <button class="icon-btn sm" (click)="copy(a.ifsc, 'IFSC')" aria-label="Copy IFSC" nxTooltip="Copy"><nx-icon name="copy" [size]="15" /></button>
+            </dd>
+          </div>
+          <div><dt>Account holder</dt><dd>{{ store.fullName() }}</dd></div>
+          <div><dt>Opened on</dt><dd>{{ a.openedOn | date: 'd MMM y' }}</dd></div>
+          <div><dt>Nominee</dt><dd>{{ a.nominee }}</dd></div>
+          @if (!isFd()) {
+            <div><dt>Linked UPI ID</dt><dd class="num">{{ a.primary ? store.profile()?.upiId : '—' }}</dd></div>
+          }
+        </dl>
+      </section>
+
+      @if (fd(); as f) {
+        <section class="card fd">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Deposit progress</h3>
+              <p class="card-sub">{{ f.tenureDays }}-day term · interest compounded quarterly</p>
+            </div>
+          </div>
+          <div class="fd-body">
+            <nx-ring [value]="f.progress" [size]="132" [stroke]="11" from="#f7d27a" to="#b8862f">
+              <div class="fd-ring">
+                <strong>{{ (f.progress * 100).toFixed(0) }}%</strong>
+                <span>{{ f.daysLeft }} days left</span>
+              </div>
+            </nx-ring>
+            <dl class="dl fd-dl">
+              <div><dt>Matures on</dt><dd>{{ a.maturityDate | date: 'd MMM y' }}</dd></div>
+              <div><dt>Maturity amount</dt><dd><nx-money [value]="f.maturity" [animate]="false" /></dd></div>
+              <div><dt>Total interest</dt><dd class="pos">+<nx-money [value]="f.interest" [animate]="false" /></dd></div>
+              <div><dt>Earned so far</dt><dd class="pos">+<nx-money [value]="f.earned" [animate]="false" /></dd></div>
+            </dl>
+          </div>
+          <div class="callout info">
+            <nx-icon name="info" [size]="18" />
+            <span>Breaking an FD early attracts a 0.5% penalty on the applicable rate. On maturity, the amount is credited to your primary savings account.</span>
+          </div>
+        </section>
+      } @else {
+        <section class="card flow">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">This month</h3>
+              <p class="card-sub">{{ a.name }}</p>
+            </div>
+          </div>
+          <div class="flow-grid">
+            <div class="flow-item">
+              <span class="icon-tile sm" data-tone="pos"><nx-icon name="arrow-down-left" [size]="17" /></span>
+              <span class="flow-label">Money in</span>
+              <strong class="pos"><nx-money [value]="monthFlow().income" /></strong>
+            </div>
+            <div class="flow-item">
+              <span class="icon-tile sm" data-tone="neg"><nx-icon name="arrow-up-right" [size]="17" /></span>
+              <span class="flow-label">Money out</span>
+              <strong><nx-money [value]="monthFlow().spend" /></strong>
+            </div>
+          </div>
+          <div class="flow-bar" aria-hidden="true">
+            <span class="in" [style.flex]="monthFlow().income || 1"></span>
+            <span class="out" [style.flex]="monthFlow().spend || 1"></span>
+          </div>
+          <a class="link-btn" routerLink="/app/analytics">See full analytics <nx-icon name="chevron-right" [size]="16" /></a>
+        </section>
+      }
+    </div>
+
+    <!-- Transactions -->
+    <section class="card txns">
+      <div class="card-head txn-head">
+        <div>
+          <h3 class="card-title">Transactions</h3>
+          <p class="card-sub">
+            {{ filtered().length }} {{ filtered().length === 1 ? 'transaction' : 'transactions' }}
+            @if (filtered().length) {
+              · <span class="pos">+<nx-money [value]="filteredTotals().inn" [compact]="true" [animate]="false" /></span>
+              · <span>−<nx-money [value]="filteredTotals().out" [compact]="true" [animate]="false" /></span>
+            }
+          </p>
+        </div>
+        <div class="txn-tools">
+          <div class="input-wrap search">
+            <nx-icon name="search" [size]="17" />
+            <input class="input" type="search" placeholder="Search name, amount or reference" [value]="query()" (input)="setQuery($event)" aria-label="Search transactions" />
+          </div>
+          <button class="btn btn-secondary filter-btn" [class.on]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()">
+            <nx-icon name="sliders" [size]="17" /> Filters
+            @if (activeFilters()) {
+              <span class="count">{{ activeFilters() }}</span>
+            }
+          </button>
+        </div>
+      </div>
+
+      <div class="flow-chips">
+        <div class="segmented" role="radiogroup" aria-label="Direction">
+          <button [class.active]="flow() === 'all'" (click)="flow.set('all')">All</button>
+          <button [class.active]="flow() === 'in'" (click)="flow.set('in')">Money in</button>
+          <button [class.active]="flow() === 'out'" (click)="flow.set('out')">Money out</button>
+        </div>
+        <div class="range-chips">
+          @for (r of ['7', '30', '90', 'all']; track r) {
+            <button class="chip" [class.active]="range() === r" (click)="range.set($any(r)); limit.set(30)">{{ r === 'all' ? 'All time' : r + ' days' }}</button>
+          }
+        </div>
+      </div>
+
+      @if (filtersOpen()) {
+        <div class="filters" animate.enter="anim-fade-up" animate.leave="anim-fade-out">
+          <label class="field">
+            <span class="label">Category</span>
+            <select class="select" [value]="category()" (change)="category.set($any($event.target).value); limit.set(30)">
+              <option value="">All categories</option>
+              @for (c of categoryList; track c.id) {
+                <option [value]="c.id">{{ c.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Payment mode</span>
+            <select class="select" [value]="mode()" (change)="mode.set($any($event.target).value); limit.set(30)">
+              <option value="">All modes</option>
+              @for (m of modes; track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select>
+          </label>
+          <button class="btn btn-ghost" (click)="resetFilters()"><nx-icon name="rotate-ccw" [size]="16" /> Reset</button>
+        </div>
+      }
+
+      @if (groups().length) {
+        <div class="groups">
+          @for (g of groups(); track g.day) {
+            <div class="group">
+              <p class="group-label">{{ g.label }}</p>
+              @for (t of g.items; track t.id) {
+                <button class="list-row clickable" (click)="openTxn(t)">
+                  <span class="icon-tile sm" [attr.data-tone]="t.type === 'credit' ? 'pos' : null"><nx-icon [name]="icon(t)" [size]="17" /></span>
+                  <span class="grow truncate">
+                    <span class="title truncate">{{ t.title }}</span>
+                    <span class="meta truncate">{{ t.subtitle }} · {{ t.mode }} · {{ t.date | date: 'h:mm a' }}</span>
+                  </span>
+                  <span class="amt">
+                    <span class="num" [class.pos]="t.type === 'credit'" [class.failed]="t.status === 'failed'">
+                      <nx-money [value]="t.type === 'credit' ? t.amount : -t.amount" [sign]="true" [animate]="false" />
+                    </span>
+                    @if (t.status !== 'success') {
+                      <span class="badge" [class.warn]="t.status === 'pending'" [class.danger]="t.status === 'failed'">{{ t.status === 'pending' ? 'Pending' : 'Failed' }}</span>
+                    } @else if (t.balanceAfter != null) {
+                      <span class="bal">Bal <nx-money [value]="t.balanceAfter" [compact]="true" [animate]="false" /></span>
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+        @if (filtered().length > limit()) {
+          <button class="btn btn-secondary more" (click)="limit.set(limit() + 30)">
+            Show more <span class="muted">({{ filtered().length - limit() }} left)</span>
+          </button>
+        }
+      } @else {
+        <div class="empty">
+          <span class="icon-tile"><nx-icon name="search" [size]="22" /></span>
+          <strong>No transactions found</strong>
+          <p>Try a different search, date range or filter.</p>
+          <button class="btn btn-secondary btn-sm" (click)="resetFilters()">Clear filters</button>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<nx-txn-detail [(open)]="detailOpen" [txn]="selectedTxn()" />
+
+<!-- Statement -->
+<nx-modal [(open)]="statementOpen" title="Download statement" [subtitle]="account()?.name + ' · ' + (account()?.number | mask)" icon="file-down" size="sm">
+  <div class="stmt">
+    <p class="field-label">Period</p>
+    <div class="period-grid">
+      @for (p of statementPeriods; track p.id) {
+        <button class="period" [class.active]="statementPeriod() === p.id" (click)="statementPeriod.set(p.id)">
+          <span>{{ p.label }}</span>
+          <small>{{ p.id === statementPeriod() ? statementRows().length + ' txns' : '' }}</small>
+        </button>
+      }
+    </div>
+    <div class="stmt-summary">
+      <span>{{ statementRange().from | date: 'd MMM y' }} – {{ statementRange().to | date: 'd MMM y' }}</span>
+      <strong>{{ statementRows().length }} transactions</strong>
+    </div>
+    <p class="hint"><nx-icon name="info" [size]="14" /> CSV opens in Excel, Google Sheets or Numbers. Statements include date, details, mode, reference and running balance.</p>
+  </div>
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="statementOpen.set(false)">Cancel</button>
+    <button class="btn btn-primary" (click)="downloadStatement()" [disabled]="!statementRows().length"><nx-icon name="download" [size]="17" /> Download CSV</button>
+  </footer>
+</nx-modal>
+
+<!-- Add money -->
+<nx-modal [(open)]="addOpen" [title]="addDone() ? '' : 'Add money'" [subtitle]="addDone() ? '' : 'Top up instantly from a linked source'" [icon]="addDone() ? null : 'wallet'" size="sm" [closable]="!addBusy()">
+  @if (addDone(); as t) {
+    <nx-success-receipt
+      [amount]="t.amount"
+      status="Money added"
+      [title]="'Credited to ' + accountLabel(t.accountId)"
+      [reference]="t.reference"
+      [rows]="[{ label: 'Source', value: addSource() }, { label: 'New balance', value: '₹' + (t.balanceAfter ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) }]"
+    >
+      <button class="btn btn-secondary" (click)="addReceipt(t)"><nx-icon name="download" [size]="17" /> Receipt</button>
+      <button class="btn btn-primary" (click)="addOpen.set(false)">Done</button>
+    </nx-success-receipt>
+  } @else {
+    <div class="add">
+      <div class="amount-box" [class.invalid]="addError()">
+        <span class="rupee">₹</span>
+        <input class="input input-amount" inputmode="decimal" placeholder="0" [value]="addAmount() ?? ''" (input)="setAddAmount($event)" aria-label="Amount" autofocus />
+      </div>
+      <div class="quick">
+        @for (q of quickAmounts; track q) {
+          <button class="chip" [class.active]="addAmount() === q" (click)="addAmount.set(q); addError.set('')">+₹{{ q.toLocaleString('en-IN') }}</button>
+        }
+      </div>
+      <label class="field">
+        <span class="label">Credit to</span>
+        <select class="select" [value]="addTo()" (change)="addTo.set($any($event.target).value)">
+          @for (acc of store.liquidAccounts(); track acc.id) {
+            <option [value]="acc.id">{{ acc.name }} ••••{{ acc.number.slice(-4) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">From</span>
+        <select class="select" [value]="addSource()" (change)="addSource.set($any($event.target).value)">
+          @for (s of sources; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </label>
+      @if (addError()) {
+        <div class="callout danger" role="alert"><nx-icon name="circle-alert" [size]="18" /><span>{{ addError() }}</span></div>
+      }
+    </div>
+  }
+  @if (!addDone()) {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="addOpen.set(false)" [disabled]="addBusy()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitAdd()" [disabled]="addBusy() || !addAmount()">
+        @if (addBusy()) {
+          <span class="spinner"></span> Adding…
+        } @else {
+          Add <nx-money [value]="addAmount() ?? 0" [animate]="false" [alwaysVisible]="true" />
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>

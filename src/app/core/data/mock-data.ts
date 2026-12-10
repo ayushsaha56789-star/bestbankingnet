@@ -36,7 +36,7 @@ export const PROFILE: UserProfile = {
   customerId: 'NX48213907',
   firstName: 'Aarav',
   lastName: 'Sharma',
-  email: 'aarav.sharma@nexamail.in',
+  email: 'aarav.sharma@example.com',
   phone: '+91 90000 00000',
   dob: '1994-08-17',
   pan: 'ABKPS4821L',
@@ -91,22 +91,22 @@ const ACCOUNTS: Account[] = [
 ];
 
 const PAYEES: Payee[] = [
-  { id: 'p1', name: 'Priya Sharma', nickname: 'Sister', bank: 'HDFC Bank', accountNumber: '50100482917734', ifsc: 'HDFC0000240', upiId: 'priya.sharma@okhdfc', favourite: true, lastPaid: daysFromNow(-6) },
-  { id: 'p2', name: 'Sunita Sharma', nickname: 'Mom', bank: 'State Bank of India', accountNumber: '32019457780', ifsc: 'SBIN0004391', upiId: 'sunita.s@oksbi', favourite: true, lastPaid: daysFromNow(-25) },
+  { id: 'p1', name: 'Priya Sharma', nickname: 'Sister', bank: 'HDFC Bank', accountNumber: '50100482917734', ifsc: 'HDFC0000240', upiId: 'priya.sharma@nexa', favourite: true, lastPaid: daysFromNow(-6) },
+  { id: 'p2', name: 'Sunita Sharma', nickname: 'Mom', bank: 'State Bank of India', accountNumber: '32019457780', ifsc: 'SBIN0004391', upiId: 'sunita.s@nexa', favourite: true, lastPaid: daysFromNow(-25) },
   { id: 'p3', name: 'Rajesh Gupta', nickname: 'Landlord', bank: 'ICICI Bank', accountNumber: '004501558820', ifsc: 'ICIC0000045', favourite: true, lastPaid: daysFromNow(-8) },
-  { id: 'p4', name: 'Rohan Verma', bank: 'Axis Bank', accountNumber: '918010045522871', ifsc: 'UTIB0000553', upiId: 'rohanv@okaxis', lastPaid: daysFromNow(-14) },
-  { id: 'p5', name: 'Ananya Iyer', bank: 'Kotak Mahindra Bank', accountNumber: '7412093381', ifsc: 'KKBK0008042', upiId: 'ananya.iyer@kotak' },
+  { id: 'p4', name: 'Rohan Verma', bank: 'Axis Bank', accountNumber: '918010045522871', ifsc: 'UTIB0000553', upiId: 'rohanv@nexa', lastPaid: daysFromNow(-14) },
+  { id: 'p5', name: 'Ananya Iyer', bank: 'Kotak Mahindra Bank', accountNumber: '7412093381', ifsc: 'KKBK0008042', upiId: 'ananya.iyer@nexa' },
   { id: 'p6', name: 'Kabir Malhotra', bank: 'Yes Bank', accountNumber: '061490100003127', ifsc: 'YESB0000614', lastPaid: daysFromNow(-41) },
 ];
 
 const UPI_CONTACTS: UpiContact[] = [
-  { id: 'u1', name: 'Priya Sharma', upiId: 'priya.sharma@okhdfc', hue: 280 },
-  { id: 'u2', name: 'Rohan Verma', upiId: 'rohanv@okaxis', hue: 210 },
-  { id: 'u3', name: 'Ananya Iyer', upiId: 'ananya.iyer@kotak', hue: 330 },
-  { id: 'u4', name: 'Vikram Nair', upiId: 'vikram.nair@ybl', hue: 160 },
-  { id: 'u5', name: 'Meera Kapoor', upiId: 'meerak@paytm', hue: 30 },
-  { id: 'u6', name: 'Arjun Reddy', upiId: 'arjun.r@okicici', hue: 250 },
-  { id: 'u7', name: 'Sneha Patil', upiId: 'sneha.patil@ibl', hue: 190 },
+  { id: 'u1', name: 'Priya Sharma', upiId: 'priya.sharma@nexa', hue: 280 },
+  { id: 'u2', name: 'Rohan Verma', upiId: 'rohanv@nexa', hue: 210 },
+  { id: 'u3', name: 'Ananya Iyer', upiId: 'ananya.iyer@nexa', hue: 330 },
+  { id: 'u4', name: 'Vikram Nair', upiId: 'vikram.nair@nexa', hue: 160 },
+  { id: 'u5', name: 'Meera Kapoor', upiId: 'meerak@nexa', hue: 30 },
+  { id: 'u6', name: 'Arjun Reddy', upiId: 'arjun.r@nexa', hue: 250 },
+  { id: 'u7', name: 'Sneha Patil', upiId: 'sneha.patil@nexa', hue: 190 },
 ];
 
 const CARDS: BankCard[] = [

@@ -19,7 +19,7 @@ import { StorageService } from '../services/storage.service';
 import { BankingApi, MoneyMovement } from './banking.api';
 
 const KEY = 'bank';
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 
 export class BankingError extends Error {}
 

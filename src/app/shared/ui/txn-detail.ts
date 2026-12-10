@@ -163,6 +163,11 @@ export class TxnDetail {
 
   protected repeat(t: Transaction): void {
     this.open.set(false);
+    if (t.category === 'bills') {
+      const biller = this.store.billers().find((b) => b.provider === t.title && t.subtitle?.startsWith(b.nickname));
+      this.router.navigate(['/app/bills'], { queryParams: biller ? { pay: biller.id } : {} });
+      return;
+    }
     const payee = this.store.payees().find((p) => p.name === t.title);
     this.router.navigate(['/app/transfers'], { queryParams: payee ? { payee: payee.id, amount: t.amount } : { amount: t.amount } });
   }

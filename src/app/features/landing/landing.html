@@ -77,7 +77,7 @@
               }
               <b>4.9</b>
             </div>
-            <small>Loved by 2.4 million Indians</small>
+            <small>Loved by 2.4 million Indians · <i>illustrative</i></small>
           </div>
         </div>
       </div>
@@ -145,6 +145,7 @@
       </div>
     }
   </section>
+  <p class="wrap demo-note">Illustrative figures. NexaBank is a demo, so these numbers are not real.</p>
 
   <!-- ── Features ── -->
   <section class="section" id="features">
@@ -278,7 +279,7 @@
   <section class="section">
     <div class="wrap">
       <div class="sec-head" nxReveal>
-        <span class="kicker">Loved across India</span>
+        <span class="kicker">Sample reviews</span>
         <h2>People are switching, and staying</h2>
       </div>
       <div class="quotes">
@@ -292,7 +293,8 @@
             <blockquote>“{{ t.text }}”</blockquote>
             <figcaption>
               <span class="q-av" [style.background]="t.grad">{{ t.initials }}</span>
-              <span><b>{{ t.name }}</b><small>{{ t.role }}</small></span>
+              <span class="q-who"><b>{{ t.name }}</b><small>{{ t.role }}</small></span>
+              <span class="sample-tag">Sample review</span>
             </figcaption>
           </figure>
         }

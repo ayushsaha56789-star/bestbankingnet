@@ -4,7 +4,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const isEmail = (v: string) => EMAIL_RE.test(v);
 
-/** aarav.sharma@nexamail.in → aa••••••a@nexamail.in */
+/** aarav.sharma@example.com → aa••••••a@example.com */
 export function maskEmail(email: string): string {
   const [user, domain] = email.trim().split('@');
   if (!user || !domain) return email;

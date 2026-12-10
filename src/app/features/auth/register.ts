@@ -248,8 +248,8 @@ export default class RegisterPage {
       this.lastName.set('Kapoor');
       this.dob.set('1998-04-16');
     } else if (id === 'contact') {
-      this.email.set(`diya.kapoor${Math.floor(Math.random() * 900 + 100)}@nexamail.in`);
-      this.phone.set('900000' + String(Math.floor(Math.random() * 1e4)).padStart(4, '0'));
+      this.email.set(`diya.kapoor${Math.floor(Math.random() * 900 + 100)}@example.com`);
+      this.phone.set('9000000000');
       this.city.set('Pune');
     } else if (id === 'secure') {
       this.password.set('Diya@Nexa2026');

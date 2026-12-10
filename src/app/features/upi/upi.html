@@ -1,0 +1,504 @@
+<div class="page upi stagger">
+  <!-- ── Header ── -->
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">Unified Payments Interface</span>
+      <h1 class="page-title">UPI payments</h1>
+      <p class="page-sub">Scan, pay and get paid instantly, 24×7, from any NexaBank account.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" (click)="openRequest()"><nx-icon name="hand-coins" [size]="17" /> Request money</button>
+      <button class="btn btn-primary" (click)="openScanner()"><nx-icon name="scan-line" [size]="17" /> Scan &amp; pay</button>
+    </div>
+  </header>
+
+  <!-- ── Top: UPI ID + Pay ── -->
+  <section class="top">
+    <article class="id-card">
+      <span class="orb o1" aria-hidden="true"></span>
+      <span class="orb o2" aria-hidden="true"></span>
+      <div class="id-top">
+        <span class="brand"><i>N</i> NexaBank UPI</span>
+        @if (store.primaryAccount(); as a) {
+          <span class="linked" [nxTooltip]="'Money you receive lands in ' + a.name">
+            <nx-icon name="landmark" [size]="13" /> {{ a.name }} {{ a.number | mask }}
+          </span>
+        }
+      </div>
+      <div class="id-body">
+        <button class="qr" (click)="qrOpen.set(true)" aria-label="Show my QR code full size">
+          <svg [attr.viewBox]="'-1 -1 ' + (qr().size + 2) + ' ' + (qr().size + 2)" aria-hidden="true">
+            <path [attr.d]="qr().path" fill-rule="evenodd" />
+          </svg>
+          <span class="qr-logo" aria-hidden="true">N</span>
+        </button>
+        <div class="id-info">
+          <span class="lbl">Your UPI ID</span>
+          <strong class="vpa">{{ upiId() }}</strong>
+          <span class="who">{{ store.fullName() }}</span>
+          <div class="id-actions">
+            <button class="btn btn-glass btn-sm" (click)="copyId()"><nx-icon name="copy" [size]="15" /> Copy</button>
+            <button class="btn btn-glass btn-sm" (click)="shareId()"><nx-icon name="share" [size]="15" /> Share</button>
+            <button class="btn btn-white btn-sm" (click)="qrOpen.set(true)"><nx-icon name="qr-code" [size]="15" /> My QR</button>
+          </div>
+        </div>
+      </div>
+      <div class="id-stats">
+        <div><span>Paid this month</span><b class="num"><nx-money [value]="monthStats().paid" [animate]="false" /></b></div>
+        <div><span>Received</span><b class="num"><nx-money [value]="monthStats().received" [animate]="false" /></b></div>
+        <div><span>Payments</span><b class="num">{{ monthStats().count }}</b></div>
+      </div>
+    </article>
+
+    <article class="card pay" data-tour="upi-pay">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">Pay anyone</h3>
+          <p class="card-sub">Pick a contact or enter a UPI ID</p>
+        </div>
+        <div class="segmented" role="tablist">
+          <button role="tab" [class.active]="payTab() === 'contacts'" [attr.aria-selected]="payTab() === 'contacts'" (click)="payTab.set('contacts')">
+            <nx-icon name="users" [size]="14" /> Contacts
+          </button>
+          <button role="tab" [class.active]="payTab() === 'id'" [attr.aria-selected]="payTab() === 'id'" (click)="payTab.set('id')">
+            <nx-icon name="at-sign" [size]="14" /> UPI ID
+          </button>
+        </div>
+      </div>
+
+      @if (payTab() === 'contacts') {
+        <div class="input-wrap search">
+          <nx-icon name="search" [size]="17" />
+          <input class="input" placeholder="Search name or UPI ID" [value]="contactQuery()" (input)="contactQuery.set($any($event.target).value)" aria-label="Search contacts" />
+        </div>
+        <div class="contacts">
+          @for (c of contacts(); track c.id) {
+            <div class="contact">
+              <button class="c-main" (click)="payContact(c)" [attr.aria-label]="'Pay ' + c.name">
+                <nx-avatar [name]="c.name" [size]="50" [hue]="c.hue" />
+                <span class="c-name truncate">{{ c.name.split(' ')[0] }}</span>
+                <span class="c-id truncate">{{ c.upiId }}</span>
+              </button>
+              <button class="c-req" (click)="openRequest(c)" [nxTooltip]="'Request from ' + c.name" [attr.aria-label]="'Request money from ' + c.name">
+                <nx-icon name="arrow-down-left" [size]="13" />
+              </button>
+            </div>
+          } @empty {
+            <div class="empty sm span-all">
+              <span class="icon-tile"><nx-icon name="search" [size]="22" /></span>
+              <strong>No contacts match “{{ contactQuery() }}”</strong>
+              <button class="btn btn-tint btn-sm" (click)="payTab.set('id'); vpa.set(contactQuery().includes('@') ? contactQuery() : '')">Pay a UPI ID instead</button>
+            </div>
+          }
+          @if (contacts().length) {
+            <button class="contact new" (click)="payTab.set('id')">
+              <span class="plus"><nx-icon name="plus" [size]="20" /></span>
+              <span class="c-name">New</span>
+              <span class="c-id">UPI ID</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="vpa-form">
+          <div class="field">
+            <label for="vpa">Recipient’s UPI ID</label>
+            <div class="vpa-row">
+              <div class="input-wrap grow">
+                <nx-icon name="at-sign" [size]="17" />
+                <input
+                  id="vpa"
+                  class="input"
+                  placeholder="name@bank"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [class.invalid]="vpaTouched() && vpa() && !vpaValid()"
+                  [value]="vpa()"
+                  (input)="onVpa($any($event.target).value)"
+                  (blur)="vpaTouched.set(true)"
+                  (keydown.enter)="verified() ? payVerified() : verifyVpa()"
+                />
+              </div>
+              <button class="btn btn-secondary" (click)="verifyVpa()" [disabled]="!vpaValid() || verifying() || !!verified()">
+                @if (verifying()) { <span class="spinner"></span> } @else { <nx-icon name="badge-check" [size]="16" /> }
+                Verify
+              </button>
+            </div>
+            @if (vpaTouched() && vpa() && !vpaValid()) {
+              <span class="error"><nx-icon name="circle-alert" [size]="13" /> Enter a valid UPI ID, like priya.sharma&#64;nexa</span>
+            } @else {
+              <span class="hint">We’ll show the registered name before you pay, so you can be sure it’s the right person.</span>
+            }
+          </div>
+
+          @if (verified(); as r) {
+            <div class="verified" animate.enter="anim-scale-in">
+              <nx-avatar [name]="r.name" [size]="44" [hue]="r.hue" />
+              <span class="grow truncate">
+                <span class="title truncate">{{ r.name }} <span class="badge success"><nx-icon name="badge-check" [size]="12" /> Verified</span></span>
+                <span class="meta truncate">{{ r.upiId }}</span>
+              </span>
+              <button class="btn btn-primary btn-sm" (click)="payVerified()"><nx-icon name="send" [size]="15" /> Pay</button>
+            </div>
+          } @else {
+            <div class="callout">
+              <nx-icon name="shield-check" [size]="17" />
+              <span>Never enter your UPI PIN to <b>receive</b> money. NexaBank will only ask for it when money leaves your account.</span>
+            </div>
+          }
+          <div class="try">
+            <span class="muted">Try:</span>
+            @for (c of store.upiContacts().slice(0, 3); track c.id) {
+              <button class="chip" (click)="onVpa(c.upiId); vpaTouched.set(true)">{{ c.upiId }}</button>
+            }
+          </div>
+        </div>
+      }
+    </article>
+  </section>
+
+  <!-- ── Lower: activity + side ── -->
+  <section class="lower">
+    <article class="card activity">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">Recent UPI activity</h3>
+          <p class="card-sub">{{ upiTxns().length }} UPI transactions</p>
+        </div>
+        <a class="link-btn" routerLink="/app/accounts">All transactions <nx-icon name="chevron-right" [size]="15" /></a>
+      </div>
+      <div class="txn-list">
+        @for (t of recent(); track t.id) {
+          <button class="list-row clickable" (click)="openTxn(t)">
+            <nx-avatar [name]="t.title" [size]="38" />
+            <span class="grow truncate">
+              <span class="title truncate">{{ t.title }}</span>
+              <span class="meta truncate">{{ t.subtitle }} · {{ t.date | ago }}</span>
+            </span>
+            <span class="txn-end">
+              <b class="num" [class.pos]="t.type === 'credit'"><nx-money [value]="t.type === 'credit' ? t.amount : -t.amount" [sign]="true" [animate]="false" /></b>
+              @if (t.status !== 'success') {
+                <span class="badge" [class.warn]="t.status === 'pending'" [class.danger]="t.status === 'failed'">{{ t.status === 'pending' ? 'Pending' : 'Failed' }}</span>
+              } @else if (t.type === 'debit') {
+                <span class="again" role="button" tabindex="0" (click)="payAgain(t, $event)" (keydown.enter)="payAgain(t, $event)">Pay again</span>
+              }
+            </span>
+          </button>
+        } @empty {
+          <div class="empty sm">
+            <span class="icon-tile"><nx-icon name="inbox" [size]="22" /></span>
+            <strong>No UPI payments yet</strong>
+            <span>Scan a QR or pay a contact to get started.</span>
+          </div>
+        }
+      </div>
+    </article>
+
+    <div class="side">
+      <!-- UPI Lite -->
+      <article class="card lite">
+        <div class="lite-head">
+          <span class="icon-tile solid"><nx-icon name="zap" [size]="20" /></span>
+          <div class="grow">
+            <h3 class="card-title">UPI Lite <span class="badge glow">PIN-free</span></h3>
+            <p class="card-sub">Instant payments up to {{ limits.litePinFree | inr: 'whole' }} without a PIN</p>
+          </div>
+        </div>
+        <div class="lite-bal">
+          <span class="num big"><nx-money [value]="liteBalance()" [alwaysVisible]="true" /></span>
+          <span class="muted">of {{ limits.liteMax | inr: 'whole' }}</span>
+        </div>
+        <div class="progress thin"><span [style.width.%]="(liteBalance() / limits.liteMax) * 100"></span></div>
+        <div class="lite-actions">
+          @for (a of topupAmounts; track a) {
+            <button class="chip" (click)="startTopup(a)" [disabled]="liteBalance() + a > limits.liteMax">+ ₹{{ a.toLocaleString('en-IN') }}</button>
+          }
+          <button class="btn btn-tint btn-sm" (click)="startTopup()"><nx-icon name="plus" [size]="15" /> Top up</button>
+        </div>
+        @if (liteHistory().length) {
+          <div class="lite-hist">
+            @for (h of liteHistory().slice(0, 3); track h.id) {
+              <div class="lh">
+                <nx-icon [name]="h.type === 'credit' ? 'arrow-down-left' : 'arrow-up-right'" [size]="14" />
+                <span class="grow truncate">{{ h.title }}</span>
+                <span class="muted">{{ h.date | ago }}</span>
+                <b class="num" [class.pos]="h.type === 'credit'"><nx-money [value]="h.type === 'credit' ? h.amount : -h.amount" [sign]="true" [animate]="false" /></b>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="lite-tip muted">Load money once, then tap and pay for chai, auto rides and groceries in a second.</p>
+        }
+      </article>
+
+      <!-- Limits -->
+      <article class="card limits">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Today’s UPI limit</h3>
+            <p class="card-sub">Resets at midnight</p>
+          </div>
+          <span class="help-dot" [nxTooltip]="'UPI allows up to ₹1,00,000 per transaction and ₹1,00,000 per day across all your UPI apps.'" tabindex="0">?</span>
+        </div>
+        <div class="limit-row">
+          <span><b class="num"><nx-money [value]="usedToday()" [animate]="false" [alwaysVisible]="true" /></b> used</span>
+          <span class="muted"><nx-money [value]="dailyLeft()" [animate]="false" [alwaysVisible]="true" /> left</span>
+        </div>
+        <div class="progress thin" [class.hot]="usedToday() / limits.daily > 0.8"><span [style.width.%]="(usedToday() / limits.daily) * 100"></span></div>
+      </article>
+
+      <!-- Requests -->
+      <article class="card requests">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Money requests</h3>
+            <p class="card-sub">{{ requests().length ? requests().length + ' waiting' : 'Nothing pending' }}</p>
+          </div>
+          <button class="icon-btn sm" (click)="openRequest()" aria-label="New request" [nxTooltip]="'New request'"><nx-icon name="plus" [size]="16" /></button>
+        </div>
+        @for (r of requests(); track r.id) {
+          <div class="list-row req">
+            <nx-avatar [name]="r.name" [size]="34" [hue]="r.hue" />
+            <span class="grow truncate">
+              <span class="title truncate"><nx-money [value]="r.amount" [animate]="false" [alwaysVisible]="true" /> from {{ r.name.split(' ')[0] }}</span>
+              <span class="meta truncate">{{ r.note || r.upiId }} · {{ r.date | ago }}</span>
+            </span>
+            <button class="icon-btn sm" (click)="remind(r)" [nxTooltip]="'Send reminder'" aria-label="Send reminder"><nx-icon name="bell-ring" [size]="15" /></button>
+            <button class="icon-btn sm" (click)="cancelRequest(r)" [nxTooltip]="'Cancel request'" aria-label="Cancel request"><nx-icon name="x" [size]="15" /></button>
+          </div>
+        } @empty {
+          <button class="req-empty" (click)="openRequest()">
+            <nx-icon name="hand-coins" [size]="18" /> Split a bill? Ask a friend to pay you back.
+          </button>
+        }
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- ── My QR ── -->
+<nx-modal [(open)]="qrOpen" title="Scan to pay me" [subtitle]="store.fullName()" icon="qr-code" size="sm">
+  <div class="qr-big">
+    <div class="qr-frame">
+      <svg [attr.viewBox]="'-1 -1 ' + (qr().size + 2) + ' ' + (qr().size + 2)" aria-label="QR code for your UPI ID">
+        <path [attr.d]="qr().path" fill-rule="evenodd" />
+      </svg>
+      <span class="qr-logo" aria-hidden="true">N</span>
+    </div>
+    <strong class="vpa">{{ upiId() }}</strong>
+    <span class="muted">Accepted on every UPI app</span>
+  </div>
+  <footer modal-footer>
+    <button class="btn btn-secondary btn-sm" (click)="copyId()"><nx-icon name="copy" [size]="15" /> Copy ID</button>
+    <button class="btn btn-secondary btn-sm" (click)="shareId()"><nx-icon name="share" [size]="15" /> Share</button>
+    <button class="btn btn-primary btn-sm" (click)="downloadQr()"><nx-icon name="download" [size]="15" /> Download</button>
+  </footer>
+</nx-modal>
+
+<!-- ── Pay / top-up flow ── -->
+<nx-modal [(open)]="flowOpen" [title]="flowTitle()" [subtitle]="flowSub()" size="sm" [closable]="!busy()">
+  @switch (step()) {
+    @case ('amount') {
+      <div class="flow" animate.enter="anim-fade-in">
+        @if (recipient(); as r) {
+          <div class="payee-pill">
+            @if (flow() === 'topup') {
+              <span class="icon-tile solid sm"><nx-icon name="zap" [size]="16" /></span>
+            } @else {
+              <nx-avatar [name]="r.name" [size]="34" [hue]="r.hue" />
+            }
+            <span class="grow truncate">
+              <span class="title truncate">{{ r.name }}</span>
+              <span class="meta truncate">{{ flow() === 'topup' ? 'Balance ' : r.upiId }}@if (flow() === 'topup') {<nx-money [value]="liteBalance()" [animate]="false" [alwaysVisible]="true" />}</span>
+            </span>
+            @if (r.merchant) {
+              <span class="badge info"><nx-icon name="store" [size]="12" /> Merchant</span>
+            } @else if (flow() === 'pay') {
+              <span class="badge success"><nx-icon name="badge-check" [size]="12" /> Verified</span>
+            }
+          </div>
+        }
+
+        <label class="amount-box" [class.bad]="!!amountIssue()">
+          <span class="rupee">₹</span>
+          <input
+            class="input input-amount"
+            inputmode="decimal"
+            placeholder="0"
+            aria-label="Amount in rupees"
+            [value]="amountText()"
+            [style.width]="(amountText().length || 1) + 0.6 + 'ch'"
+            (input)="onAmount($event)"
+            (keydown.enter)="toPin()"
+            autofocus
+          />
+        </label>
+        <div class="quick">
+          @for (q of flow() === 'topup' ? topupAmounts : quickAmounts; track q) {
+            <button class="chip" [class.active]="amount() === q" (click)="setQuick(q)">₹{{ q.toLocaleString('en-IN') }}</button>
+          }
+        </div>
+
+        @if (flow() === 'pay') {
+          <div class="field">
+            <label for="upi-note">Note <span class="muted">(optional)</span></label>
+            <input id="upi-note" class="input" maxlength="50" placeholder="Dinner, rent, gift…" [value]="note()" (input)="note.set($any($event.target).value)" />
+          </div>
+        }
+
+        <div class="field">
+          <label for="upi-from">{{ flow() === 'topup' ? 'Add from' : 'Pay from' }}</label>
+          <select id="upi-from" class="select" [value]="source()" (change)="source.set($any($event.target).value); flowError.set('')">
+            @for (a of store.liquidAccounts(); track a.id) {
+              <option [value]="a.id" [selected]="a.id === source()">{{ a.name }} {{ a.number | mask }} · {{ a.balance | inr: 'whole' }}</option>
+            }
+            @if (flow() === 'pay') {
+              <option value="lite" [selected]="source() === 'lite'" [disabled]="liteBalance() <= 0">
+                UPI Lite · {{ liteBalance() | inr: 'whole' }} (no PIN up to ₹{{ limits.litePinFree }})
+              </option>
+            }
+          </select>
+          @if (liteEligible() && source() !== 'lite') {
+            <button class="lite-hint" (click)="source.set('lite')"><nx-icon name="zap" [size]="13" /> Pay instantly with UPI Lite, no PIN needed</button>
+          }
+        </div>
+
+        @if (amountIssue()) {
+          <div class="callout danger"><nx-icon name="circle-alert" [size]="17" /><span>{{ amountIssue() }}</span></div>
+        } @else if (flowError()) {
+          <div class="callout danger"><nx-icon name="circle-x" [size]="17" /><span>{{ flowError() }}</span></div>
+        }
+      </div>
+    }
+    @case ('pin') {
+      <div class="flow pin-step" animate.enter="anim-fade-in">
+        <div class="pin-summary">
+          <span class="muted">{{ flow() === 'topup' ? 'Adding' : 'Paying' }}</span>
+          <strong class="num"><nx-money [value]="amount()" [alwaysVisible]="true" [animate]="false" /></strong>
+          <span class="muted">{{ flow() === 'topup' ? 'to UPI Lite' : 'to ' + recipient()?.name }} from {{ fromAccount()?.name }} {{ fromAccount()?.number | mask }}</span>
+        </div>
+        <nx-pin-pad #pad [length]="4" label="Enter your 4-digit UPI PIN" [busy]="busy()" (completed)="onPin($event)" />
+        @if (busy()) {
+          <p class="pin-status"><span class="spinner"></span> Processing securely…</p>
+        } @else if (pinError()) {
+          <p class="pin-status neg"><nx-icon name="circle-alert" [size]="14" /> {{ pinError() }}</p>
+        }
+        <div class="callout brand demo-hint">
+          <nx-icon name="key-round" [size]="16" />
+          <span>Demo UPI PIN: <b class="num">{{ demoPin }}</b>. Your real PIN is never stored by NexaBank.</span>
+        </div>
+      </div>
+    }
+    @case ('done') {
+      @if (result(); as res) {
+        <nx-success-receipt [amount]="res.amount" [title]="res.title" [reference]="res.reference" [rows]="res.rows" [status]="flow() === 'topup' ? 'Money added' : 'Payment successful'">
+          <button class="btn btn-secondary" (click)="receipt()"><nx-icon name="download" [size]="16" /> Receipt</button>
+          <button class="btn btn-primary" (click)="finish()">Done</button>
+        </nx-success-receipt>
+      }
+    }
+  }
+  @if (step() === 'amount') {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="flowOpen.set(false)" [disabled]="busy()">Cancel</button>
+      <button class="btn btn-primary" (click)="toPin()" [disabled]="!canContinue()">
+        @if (busy()) {
+          <span class="spinner"></span> Paying…
+        } @else if (flow() === 'pay' && source() === 'lite') {
+          <nx-icon name="zap" [size]="16" /> Pay {{ amount() | inr }}
+        } @else {
+          Continue <nx-icon name="arrow-right" [size]="16" />
+        }
+      </button>
+    </footer>
+  } @else if (step() === 'pin') {
+    <footer modal-footer>
+      <button class="btn btn-ghost" (click)="backToAmount()" [disabled]="busy()"><nx-icon name="arrow-left" [size]="16" /> Change amount</button>
+    </footer>
+  }
+</nx-modal>
+
+<!-- ── Request money ── -->
+<nx-modal [(open)]="reqOpen" title="Request money" subtitle="They’ll get a request on their UPI app" icon="hand-coins" size="sm">
+  <div class="flow">
+    <div class="field">
+      <span class="label">From</span>
+      <div class="req-contacts">
+        @for (c of store.upiContacts(); track c.id) {
+          <button class="rc" [class.active]="reqTo()?.id === c.id" (click)="reqTo.set(reqTo()?.id === c.id ? null : c); reqVpa.set('')" [attr.aria-pressed]="reqTo()?.id === c.id">
+            <nx-avatar [name]="c.name" [size]="40" [hue]="c.hue" />
+            <span class="truncate">{{ c.name.split(' ')[0] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+    @if (!reqTo()) {
+      <div class="field">
+        <label for="req-vpa">or UPI ID</label>
+        <div class="input-wrap">
+          <nx-icon name="at-sign" [size]="17" />
+          <input id="req-vpa" class="input" placeholder="name@bank" spellcheck="false" [value]="reqVpa()" (input)="reqVpa.set($any($event.target).value)" />
+        </div>
+      </div>
+    }
+    <div class="field">
+      <label for="req-amt">Amount</label>
+      <div class="input-wrap">
+        <nx-icon name="indian-rupee" [size]="17" />
+        <input id="req-amt" class="input" inputmode="numeric" placeholder="0" [value]="reqAmount()" (input)="onReqAmount($event)" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="req-note">What’s it for?</label>
+      <input id="req-note" class="input" maxlength="50" placeholder="Goa trip, movie tickets…" [value]="reqNote()" (input)="reqNote.set($any($event.target).value)" />
+    </div>
+  </div>
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="reqOpen.set(false)">Cancel</button>
+    <button class="btn btn-primary" (click)="sendRequest()" [disabled]="!reqValid()"><nx-icon name="send" [size]="16" /> Send request</button>
+  </footer>
+</nx-modal>
+
+<nx-txn-detail [(open)]="detailOpen" [txn]="selected()" />
+
+<!-- ── Scanner overlay ── -->
+@if (scanning()) {
+  <div class="scanner" role="dialog" aria-modal="true" aria-label="Scan a UPI QR code" animate.enter="scan-in" animate.leave="scan-out" (keydown.escape)="closeScanner()" tabindex="-1">
+    <div class="cam" [class.torch]="torch()" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    </div>
+    <header class="scan-top">
+      <button class="icon-btn" (click)="closeScanner()" aria-label="Close scanner"><nx-icon name="x" [size]="20" /></button>
+      <span class="scan-title">Scan any UPI QR</span>
+      <button class="icon-btn" [class.on]="torch()" (click)="torch.set(!torch())" [attr.aria-pressed]="torch()" aria-label="Toggle torch"><nx-icon name="lightbulb" [size]="19" /></button>
+    </header>
+    <div class="finder" [class.found]="!!scanFound()">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      @if (!scanFound()) {
+        <span class="line"></span>
+        <svg class="ghost" viewBox="-1 -1 27 27" aria-hidden="true"><path [attr.d]="qr().path" fill-rule="evenodd" /></svg>
+      } @else {
+        <span class="hit" animate.enter="anim-scale-in"><nx-icon name="check" [size]="34" /></span>
+      }
+    </div>
+    <div class="scan-bottom">
+      @if (scanFound(); as m) {
+        <div class="found-card" animate.enter="anim-scale-in">
+          <nx-avatar [name]="m.name" [size]="40" [hue]="m.hue" />
+          <span class="grow truncate">
+            <span class="title truncate">{{ m.name }}</span>
+            <span class="meta truncate">{{ m.upiId }}</span>
+          </span>
+          <button class="btn btn-primary btn-sm" (click)="useScanned()">Pay</button>
+        </div>
+      } @else {
+        <p class="scan-hint">Hold steady. Point your camera at a QR code.</p>
+      }
+      <div class="scan-actions">
+        <button class="btn btn-glass btn-sm" (click)="detect()"><nx-icon name="file-text" [size]="15" /> Upload from gallery</button>
+        <button class="btn btn-glass btn-sm" (click)="closeScanner(); payTab.set('id')"><nx-icon name="at-sign" [size]="15" /> Enter UPI ID</button>
+        <button class="btn btn-glass btn-sm" (click)="closeScanner(); qrOpen.set(true)"><nx-icon name="qr-code" [size]="15" /> My QR</button>
+      </div>
+      <span class="scan-foot"><nx-icon name="shield-check" [size]="13" /> Demo scanner. No camera access is used.</span>
+    </div>
+  </div>
+}

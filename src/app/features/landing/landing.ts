@@ -69,7 +69,7 @@ export default class LandingPage {
     { icon: 'lock-keyhole', title: '256-bit encryption', text: 'Every request is encrypted end-to-end, the same standard as the largest banks.' },
     { icon: 'fingerprint', title: 'Biometric login', text: 'Unlock with your face or fingerprint, plus a device-bound PIN.' },
     { icon: 'snowflake', title: 'Instant card freeze', text: 'Lost your card? Freeze it in one tap and unfreeze it just as fast.' },
-    { icon: 'shield-check', title: 'Insured deposits', text: 'Deposits are insured up to ₹5 lakh per customer by our partner bank.' },
+    { icon: 'shield-check', title: 'Insured deposits', text: 'In a real launch, deposits would be held with a licensed partner bank and covered by DICGC up to ₹5 lakh. This demo holds no money.' },
   ];
 
   protected readonly testimonials = [

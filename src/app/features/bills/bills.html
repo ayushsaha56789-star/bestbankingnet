@@ -1,0 +1,477 @@
+<div class="page bills stagger">
+  <header class="page-head">
+    <div>
+      <h2 class="page-title">Bill Payments</h2>
+      <p class="page-sub">Electricity, recharges, cards and more. Paid instantly, with AutoPay so you never miss a date.</p>
+    </div>
+    <div class="row head-actions">
+      <button class="btn btn-secondary" (click)="openRecharge()"><nx-icon name="smartphone" [size]="17" /> Mobile recharge</button>
+      <button class="btn btn-primary" (click)="openAdd(null)"><nx-icon name="plus" [size]="17" /> Add biller</button>
+    </div>
+  </header>
+
+  <!-- ── Summary strip ── -->
+  <section class="summary">
+    <article class="sum hero">
+      <div class="orb" aria-hidden="true"></div>
+      <span class="sum-label"><nx-icon name="receipt" [size]="16" /> Total due</span>
+      <div class="sum-value"><nx-money [value]="totalDue()" [split]="true" /></div>
+      <p class="sum-foot">
+        @if (nextDue(); as n) {
+          {{ unpaid().length }} bill{{ unpaid().length === 1 ? '' : 's' }} pending · next: {{ n.nickname }}
+        } @else {
+          You’re all caught up
+        }
+      </p>
+      @if (nextDue(); as n) {
+        <button class="btn btn-white btn-sm" (click)="openPay(n)">Pay next bill <nx-icon name="arrow-right" [size]="15" /></button>
+      }
+    </article>
+    <article class="sum card">
+      <span class="icon-tile sm" [attr.data-tone]="overdueCount() ? 'neg' : 'pos'"><nx-icon [name]="overdueCount() ? 'triangle-alert' : 'circle-check'" [size]="17" /></span>
+      <span class="sum-label">Overdue</span>
+      <b class="sum-num" [class.neg]="overdueCount() > 0">{{ overdueCount() }}</b>
+      <button class="link-btn" (click)="filter.set('overdue')" [disabled]="!overdueCount()">{{ overdueCount() ? 'Review now' : 'Nothing late' }}</button>
+    </article>
+    <article class="sum card">
+      <span class="icon-tile sm" data-tone="info"><nx-icon name="repeat" [size]="17" /></span>
+      <span class="sum-label">On AutoPay</span>
+      <b class="sum-num">{{ autopayCount() }}<small> / {{ store.billers().length }}</small></b>
+      <button class="link-btn" (click)="filter.set('autopay')">Manage</button>
+    </article>
+    <article class="sum card">
+      <span class="icon-tile sm" data-tone="pos"><nx-icon name="badge-check" [size]="17" /></span>
+      <span class="sum-label">Paid this month</span>
+      <b class="sum-num"><nx-money [value]="paidThisMonth()" [compact]="true" /></b>
+      <span class="sum-mini">{{ billTxns().length }} bill payments on record</span>
+    </article>
+  </section>
+
+  <!-- ── Categories ── -->
+  <section class="card cats-card">
+    <div class="card-head">
+      <div>
+        <h3 class="card-title">Pay a new bill</h3>
+        <p class="card-sub">Pick a category to add a biller. Bills are fetched straight from the provider.</p>
+      </div>
+      <span class="badge brand"><nx-icon name="shield-check" [size]="12" /> Bharat BillPay</span>
+    </div>
+    <div class="cats">
+      @for (c of categories; track c.id) {
+        <button class="cat" (click)="pickCategory(c)" [attr.aria-label]="c.id === 'mobile' ? 'Mobile recharge' : 'Add ' + c.label + ' biller'">
+          <span class="cat-icon" [attr.data-cat]="c.id"><nx-icon [name]="c.icon" [size]="22" /></span>
+          <span class="cat-label">{{ c.id === 'mobile' ? 'Recharge' : c.label }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="cols">
+    <!-- ── Saved billers ── -->
+    <section class="card billers">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">Saved billers</h3>
+          <p class="card-sub">{{ store.billers().length }} billers · <nx-money [value]="totalDue()" [animate]="false" /> due</p>
+        </div>
+        <button class="btn btn-tint btn-sm" (click)="openAdd(null)"><nx-icon name="plus" [size]="15" /> Add</button>
+      </div>
+      <div class="chips" role="tablist" aria-label="Filter billers">
+        @for (f of filters; track f.id) {
+          <button class="chip" role="tab" [class.active]="filter() === f.id" [attr.aria-selected]="filter() === f.id" (click)="filter.set(f.id)">
+            {{ f.label }} <span class="count">{{ counts()[f.id] }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="blist">
+        @for (b of visibleBillers(); track b.id) {
+          <div class="biller" [class.overdue]="b.status === 'overdue'" [class.paid]="b.status === 'paid'">
+            <span class="icon-tile" [attr.data-tone]="tone(b)"><nx-icon [name]="iconOf(b)" [size]="20" /></span>
+            <div class="b-main">
+              <span class="b-title truncate">{{ b.nickname }}</span>
+              <span class="b-meta truncate">{{ b.provider }} · {{ maskConsumer(b.consumerNumber) }}</span>
+              <span class="b-due" [class.neg]="b.status === 'overdue'" [class.warn]="b.status === 'due' && daysUntil(b.dueDate) <= 3">
+                <nx-icon [name]="b.status === 'paid' ? 'circle-check' : 'calendar-clock'" [size]="13" /> {{ dueLabel(b) }}
+              </span>
+            </div>
+            <div class="b-amount">
+              @if (b.status === 'paid') {
+                <span class="badge success"><nx-icon name="check" [size]="12" /> Paid</span>
+              } @else {
+                <b class="num"><nx-money [value]="b.amountDue" [animate]="false" /></b>
+                <span class="badge" [class.danger]="b.status === 'overdue'" [class.warn]="b.status === 'due'">{{ b.status === 'overdue' ? 'Overdue' : 'Due' }}</span>
+              }
+            </div>
+            <label class="b-auto" [class.busy]="toggling() === b.id">
+              <span class="switch">
+                <input type="checkbox" [checked]="b.autopay" [disabled]="toggling() === b.id" (change)="toggleAutopay(b, $any($event.target).checked)" [attr.aria-label]="'AutoPay for ' + b.nickname" />
+                <span class="track"></span>
+              </span>
+              <span class="b-auto-label">AutoPay</span>
+            </label>
+            <button class="btn btn-sm b-pay" [class.btn-primary]="b.status !== 'paid'" [class.btn-secondary]="b.status === 'paid'" (click)="openPay(b)">
+              {{ b.status === 'paid' ? 'Pay early' : 'Pay' }}
+            </button>
+          </div>
+        } @empty {
+          <div class="empty sm">
+            <span class="icon-tile" data-tone="pos"><nx-icon name="inbox" [size]="24" /></span>
+            <p>No billers in this view.</p>
+            <button class="btn btn-tint btn-sm" (click)="filter.set('all')">Show all billers</button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="side">
+      <!-- ── Recent payments ── -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Recent bill payments</h3>
+            <p class="card-sub">Tap one for details and the receipt</p>
+          </div>
+          <nx-icon name="history" [size]="18" class="muted" />
+        </div>
+        @for (t of recent(); track t.id) {
+          <button class="list-row clickable recent-row" (click)="openTxn(t)">
+            <span class="icon-tile sm"><nx-icon name="receipt" [size]="16" /></span>
+            <span class="grow truncate">
+              <span class="title truncate">{{ t.title }}</span>
+              <span class="meta truncate">{{ t.date | date: 'd MMM, h:mm a' }} · {{ t.subtitle }}</span>
+            </span>
+            <b class="num"><nx-money [value]="-t.amount" [animate]="false" /></b>
+          </button>
+        } @empty {
+          <div class="empty sm"><span class="icon-tile"><nx-icon name="receipt" [size]="24" /></span><p>No bill payments yet.</p></div>
+        }
+      </section>
+
+      <!-- ── AutoPay explainer ── -->
+      <section class="card promo">
+        <span class="icon-tile solid"><nx-icon name="sparkles" [size]="20" /></span>
+        <div>
+          <h3 class="card-title">Never miss a due date</h3>
+          <p class="muted">With AutoPay on, NexaBank pays the exact bill amount on the due date and notifies you 2 days before. Turn it off anytime.</p>
+          <ol class="steps">
+            <li><span><strong>Fetch</strong>We pull your latest bill from the provider.</span></li>
+            <li><span><strong>Remind</strong>You get a heads-up 48 hours before.</span></li>
+            <li><span><strong>Pay</strong>Paid on the due date from your primary account.</span></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ Pay bill ═════════ -->
+<nx-modal
+  [(open)]="payOpen"
+  [title]="payStage() === 'done' ? 'Bill paid' : 'Pay ' + (payBiller()?.provider ?? 'bill')"
+  [subtitle]="payStage() === 'done' ? '' : (payBiller()?.nickname ?? '')"
+  [icon]="payStage() === 'done' ? null : (payBiller() ? iconOf(payBiller()!) : 'receipt')"
+  [closable]="!payBusy()"
+  size="sm"
+>
+  @if (payBiller(); as b) {
+    @switch (payStage()) {
+      @case ('fetch') {
+        <div class="fetching" role="status">
+          <span class="fetch-orb"><nx-icon [name]="iconOf(b)" [size]="26" /></span>
+          <span class="spinner"></span>
+          <p>Fetching bill from <b>{{ b.provider }}</b>…</p>
+          <span class="muted">Secured by Bharat BillPay</span>
+        </div>
+      }
+      @case ('details') {
+        <div class="bill-sheet anim-fade-up">
+          <div class="sheet-top">
+            <span class="muted">Amount due</span>
+            <b class="sheet-amt"><nx-money [value]="b.amountDue" [alwaysVisible]="true" [animate]="false" /></b>
+            <span class="badge" [class.danger]="b.status === 'overdue'" [class.warn]="b.status === 'due'" [class.success]="b.status === 'paid'">{{ dueLabel(b) }}</span>
+          </div>
+          <dl class="sheet-rows">
+            <div><dt>Customer</dt><dd>{{ store.profile()?.firstName }} {{ store.profile()?.lastName }}</dd></div>
+            <div><dt>{{ consumerLabel(b.category) }}</dt><dd class="num">{{ b.consumerNumber }}</dd></div>
+            <div><dt>Due date</dt><dd>{{ b.dueDate | date: 'd MMM y' }}</dd></div>
+            <div><dt>AutoPay</dt><dd>{{ b.autopay ? 'On' : 'Off' }}</dd></div>
+          </dl>
+        </div>
+
+        @if (payFlexible()) {
+          <div class="field amt-field">
+            <label for="pay-amt">Amount to pay</label>
+            <div class="amt-box">
+              <span class="rupee">₹</span>
+              <input id="pay-amt" class="input input-amount" inputmode="decimal" autocomplete="off" [value]="payAmount() || ''" (input)="setPayAmount(numberFrom($event))" placeholder="0" />
+            </div>
+            @if (b.amountDue > 0) {
+              <div class="quick">
+                <button class="chip" [class.active]="payAmount() === b.amountDue" (click)="setPayAmount(b.amountDue)">Full due</button>
+                @if (b.category === 'credit-card') {
+                  <button class="chip" [class.active]="payAmount() === Math.ceil(b.amountDue * 0.05)" (click)="setPayAmount(Math.ceil(b.amountDue * 0.05))">Minimum due</button>
+                }
+              </div>
+            } @else {
+              <span class="hint">No bill is due right now. This will be adjusted against your next bill.</span>
+            }
+          </div>
+        }
+
+        <div class="field">
+          <span class="label">Pay from</span>
+          <div class="acct-list">
+            @for (a of store.liquidAccounts(); track trackAccount(a)) {
+              <button class="acct" [class.on]="payAccountId() === a.id" (click)="payAccountId.set(a.id); payError.set('')" [attr.aria-pressed]="payAccountId() === a.id">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="grow truncate">
+                  <span class="acct-name truncate">{{ a.name }}</span>
+                  <span class="acct-no">••{{ a.number.slice(-4) }}</span>
+                </span>
+                <span class="acct-bal num"><nx-money [value]="a.balance" [animate]="false" /></span>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (payError() || payShort()) {
+          <div class="callout warn err" role="alert">
+            <nx-icon name="triangle-alert" [size]="18" />
+            <span>{{ payError() || 'Insufficient balance in ' + payAccount()?.name + '. Pick another account or add money.' }}</span>
+          </div>
+        }
+      }
+      @case ('done') {
+        @if (payTxn(); as t) {
+          <nx-success-receipt [amount]="t.amount" [title]="'Paid to ' + b.provider" [reference]="t.reference" [rows]="payRows()">
+            <button class="btn btn-secondary" (click)="payReceipt()"><nx-icon name="download" [size]="16" /> Download receipt</button>
+            <button class="btn btn-primary" (click)="payOpen.set(false)">Done</button>
+          </nx-success-receipt>
+        }
+      }
+    }
+  }
+  @if (payStage() === 'details') {
+    <footer modal-footer class="pay-foot">
+      <button class="btn btn-ghost" (click)="payOpen.set(false)" [disabled]="payBusy()">Cancel</button>
+      <button class="btn btn-primary grow" (click)="confirmPay()" [disabled]="payBusy() || !!payInvalid() || payShort()">
+        @if (payBusy()) {
+          <span class="spinner"></span> Paying…
+        } @else {
+          <nx-icon name="lock-keyhole" [size]="16" /> Pay <nx-money [value]="payAmount()" [alwaysVisible]="true" [animate]="false" />
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>
+
+<!-- ═════════ Add biller ═════════ -->
+<nx-modal
+  [(open)]="addOpen"
+  [title]="addStage() === 'done' ? 'Biller added' : 'Add a biller'"
+  [subtitle]="addStage() === 'category' ? 'Step 1 of 2 · Choose a category' : addStage() === 'details' ? 'Step 2 of 2 · ' + (addCategory()?.label ?? '') + ' details' : ''"
+  [icon]="addStage() === 'done' ? null : (addCategory()?.icon ?? 'plus')"
+  [closable]="addStage() !== 'fetching'"
+  size="sm"
+>
+  @switch (addStage()) {
+    @case ('category') {
+      <div class="cats in-modal">
+        @for (c of categories; track c.id) {
+          <button class="cat" (click)="chooseAddCategory(c)">
+            <span class="cat-icon" [attr.data-cat]="c.id"><nx-icon [name]="c.icon" [size]="20" /></span>
+            <span class="cat-label">{{ c.label }}</span>
+          </button>
+        }
+      </div>
+    }
+    @case ('details') {
+      <div class="stack form anim-fade-up">
+        <div class="field">
+          <span class="label">Provider</span>
+          <div class="providers">
+            @for (p of providers(); track p) {
+              <button class="chip" [class.active]="addProvider() === p" (click)="addProvider.set(p)">{{ p }}</button>
+            }
+          </div>
+          @if (addTouched() && addErrors().provider) {
+            <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ addErrors().provider }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="add-consumer">{{ consumerLabel(addCategory()?.id) }}</label>
+          <div class="input-wrap">
+            <nx-icon name="hash" [size]="17" />
+            <input
+              id="add-consumer"
+              class="input"
+              autocomplete="off"
+              [class.invalid]="addTouched() && !!addErrors().consumer"
+              [value]="addConsumer()"
+              (input)="addConsumer.set(valueOf($event))"
+              (blur)="addConsumer().length && addTouched.set(true)"
+              [placeholder]="addCategory()?.id === 'fastag' ? 'KA 01 AB 1234' : addCategory()?.id === 'credit-card' ? '4821' : 'As printed on your bill'"
+            />
+          </div>
+          @if (addTouched() && addErrors().consumer) {
+            <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ addErrors().consumer }}</span>
+          } @else {
+            <span class="hint">You’ll find this on the top of your latest {{ addCategory()?.label?.toLowerCase() }} bill.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="add-nick">Nickname <span class="subtle">(optional)</span></label>
+          <input id="add-nick" class="input" maxlength="30" placeholder="e.g. Home electricity" [class.invalid]="!!addErrors().nickname" [value]="addNickname()" (input)="addNickname.set(valueOf($event))" />
+          @if (addErrors().nickname) {
+            <span class="error"><nx-icon name="circle-alert" [size]="13" /> {{ addErrors().nickname }}</span>
+          }
+        </div>
+        <label class="auto-row">
+          <span class="grow">
+            <b>Turn on AutoPay</b>
+            <span class="muted">Pay the exact amount on the due date</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" [checked]="addAutopay()" (change)="addAutopay.set($any($event.target).checked)" />
+            <span class="track"></span>
+          </span>
+        </label>
+      </div>
+    }
+    @case ('fetching') {
+      <div class="fetching" role="status">
+        <span class="fetch-orb"><nx-icon [name]="addCategory()?.icon ?? 'receipt'" [size]="26" /></span>
+        <span class="spinner"></span>
+        <p>Fetching bill from <b>{{ addProvider() }}</b>…</p>
+        <span class="muted">Verifying {{ consumerLabel(addCategory()?.id).toLowerCase() }}</span>
+      </div>
+    }
+    @case ('done') {
+      @if (addSaved(); as s) {
+        <div class="added anim-scale-in">
+          <span class="added-icon"><nx-icon [name]="iconOf(s)" [size]="28" /></span>
+          <h3>{{ s.nickname }}</h3>
+          <p class="muted">{{ s.provider }} · {{ s.consumerNumber }}</p>
+          <div class="added-due">
+            <span class="muted">Current bill</span>
+            <b><nx-money [value]="s.amountDue" [alwaysVisible]="true" [animate]="false" /></b>
+            <span class="badge warn">Due {{ s.dueDate | date: 'd MMM' }}</span>
+          </div>
+          @if (s.autopay) {
+            <div class="callout success"><nx-icon name="repeat" [size]="18" /><span>AutoPay is on. We’ll pay it on {{ s.dueDate | date: 'd MMM' }} and remind you 2 days before.</span></div>
+          }
+        </div>
+      }
+    }
+  }
+  @if (addStage() === 'details' || addStage() === 'done' || addStage() === 'category') {
+    <footer modal-footer class="pay-foot">
+      @switch (addStage()) {
+        @case ('category') {
+          <button class="btn btn-ghost grow" (click)="addOpen.set(false)">Cancel</button>
+        }
+        @case ('details') {
+          <button class="btn btn-ghost" (click)="addStage.set('category')"><nx-icon name="arrow-left" [size]="16" /> Back</button>
+          <button class="btn btn-primary grow" (click)="saveNewBiller()" [disabled]="addTouched() && !addValid()"><nx-icon name="search" [size]="16" /> Fetch bill &amp; save</button>
+        }
+        @case ('done') {
+          <button class="btn btn-secondary" (click)="addOpen.set(false)">Done</button>
+          <button class="btn btn-primary grow" (click)="payNewBiller()">Pay now</button>
+        }
+      }
+    </footer>
+  }
+</nx-modal>
+
+<!-- ═════════ Mobile recharge ═════════ -->
+<nx-modal [(open)]="rcOpen" [title]="rcStage() === 'done' ? 'Recharge successful' : 'Mobile recharge'" [subtitle]="rcStage() === 'done' ? '' : 'Prepaid · instant top-up'" [icon]="rcStage() === 'done' ? null : 'smartphone'" [closable]="!rcBusy()" size="md">
+  @if (rcStage() === 'form') {
+    <div class="stack form">
+      <div class="field">
+        <label for="rc-num">Mobile number</label>
+        <div class="input-wrap">
+          <span class="cc">+91</span>
+          <input
+            id="rc-num"
+            class="input phone"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            maxlength="10"
+            placeholder="10-digit number"
+            [class.invalid]="rcDigits().length === 10 && !rcValid()"
+            [value]="rcNumber()"
+            (input)="setRcNumber(valueOf($event))"
+          />
+          @if (rcValid()) {
+            <span class="suffix badge success"><nx-icon name="check" [size]="12" /> {{ rcOp() }}</span>
+          }
+        </div>
+        @if (rcDigits().length === 10 && !rcValid()) {
+          <span class="error"><nx-icon name="circle-alert" [size]="13" /> Indian mobile numbers start with 6, 7, 8 or 9.</span>
+        } @else if (rcValid()) {
+          <span class="hint">Detected {{ rcOp() }} Prepaid · Karnataka circle. Wrong operator? Change it below.</span>
+        } @else {
+          <span class="hint">We’ll detect the operator and circle automatically.</span>
+        }
+      </div>
+
+      @if (rcValid()) {
+        <div class="segmented ops" role="radiogroup" aria-label="Operator">
+          @for (o of operators; track o) {
+            <button role="radio" [class.active]="rcOp() === o" [attr.aria-checked]="rcOp() === o" (click)="rcOperator.set(o)">{{ o }}</button>
+          }
+        </div>
+
+        <div class="field">
+          <span class="label">Choose a plan</span>
+          <div class="plans">
+            @for (p of plans; track p.price) {
+              <button class="plan" [class.on]="rcPlan() === p" (click)="rcPlan.set(p); rcError.set('')" [attr.aria-pressed]="rcPlan() === p">
+                @if (p.tag) {
+                  <span class="plan-tag">{{ p.tag }}</span>
+                }
+                <b class="plan-price">₹{{ p.price.toLocaleString('en-IN') }}</b>
+                <span class="plan-data">{{ p.data }}</span>
+                <span class="plan-meta">{{ p.validity }}</span>
+                <span class="plan-perks">{{ p.perks }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rc-acct">Pay from</label>
+          <select id="rc-acct" class="select" [value]="rcAccountId()" (change)="rcAccountId.set(valueOf($event)); rcError.set('')">
+            @for (a of store.liquidAccounts(); track a.id) {
+              <option [value]="a.id" [selected]="a.id === rcAccountId()">{{ a.name }} ••{{ a.number.slice(-4) }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (rcError()) {
+        <div class="callout warn err" role="alert"><nx-icon name="triangle-alert" [size]="18" /><span>{{ rcError() }}</span></div>
+      }
+    </div>
+  } @else if (rcTxn(); as t) {
+    <nx-success-receipt [amount]="t.amount" [title]="rcOp() + ' recharge for +91 ' + rcDigits()" [reference]="t.reference" [rows]="rcRows()">
+      <button class="btn btn-secondary" (click)="rcReceipt()"><nx-icon name="download" [size]="16" /> Download receipt</button>
+      <button class="btn btn-primary" (click)="rcOpen.set(false)">Done</button>
+    </nx-success-receipt>
+  }
+  @if (rcStage() === 'form') {
+    <footer modal-footer class="pay-foot">
+      <button class="btn btn-ghost" (click)="rcOpen.set(false)" [disabled]="rcBusy()">Cancel</button>
+      <button class="btn btn-primary grow" (click)="confirmRecharge()" [disabled]="!rcValid() || !rcPlan() || rcBusy()">
+        @if (rcBusy()) {
+          <span class="spinner"></span> Recharging…
+        } @else {
+          <nx-icon name="zap" [size]="16" /> Recharge {{ rcPlan() ? '₹' + rcPlan()!.price.toLocaleString('en-IN') : '' }}
+        }
+      </button>
+    </footer>
+  }
+</nx-modal>
+
+<nx-txn-detail [(open)]="detailOpen" [txn]="selected()" />

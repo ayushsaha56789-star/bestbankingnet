@@ -290,6 +290,16 @@
     transform: translateY(-1px);
   }
 }
+/* Translucent button for use on gradient surfaces. */
+.btn-glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
 .icon-btn {
   width: 40px;
   height: 40px;
@@ -784,10 +794,12 @@ input[type='range'].range {
     background: var(--surface-2);
   }
   .title {
+    display: block;
     font-weight: 600;
     font-size: 14px;
   }
   .meta {
+    display: block;
     font-size: 12.5px;
     color: var(--text-3);
   }
@@ -883,6 +895,12 @@ input[type='range'].range {
     background: var(--pos-tint);
     > nx-icon {
       color: var(--pos);
+    }
+  }
+  &.danger {
+    background: var(--neg-tint);
+    > nx-icon {
+      color: var(--neg);
     }
   }
 }

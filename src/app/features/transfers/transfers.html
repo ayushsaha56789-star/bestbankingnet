@@ -1,0 +1,381 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Transfers</h1>
+      <p class="page-sub">Send money to any bank account in India with IMPS, NEFT or RTGS.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-secondary" routerLink="/app/upi"><nx-icon name="scan-line" [size]="18" /> Pay via UPI</a>
+      <button class="btn btn-primary" (click)="openAddPayee()"><nx-icon name="user-plus" [size]="18" /> Add payee</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card wizard">
+      <!-- Stepper -->
+      <ol class="stepper" aria-label="Transfer progress" [style.--p]="step() / 4">
+        <span class="track" aria-hidden="true"><span class="fill"></span></span>
+        @for (s of stepNames; track s; let i = $index) {
+          <li [class.done]="i < step()" [class.current]="i === step()" [attr.aria-current]="i === step() ? 'step' : null">
+            <button type="button" (click)="go($any(i))" [disabled]="i >= step() || step() === 4">
+              <span class="bubble">
+                @if (i < step()) {
+                  <nx-icon name="check" [size]="14" />
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+              <span class="step-name">{{ s }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+
+      @switch (step()) {
+        <!-- 1 · Recipient -->
+        @case (0) {
+          <div class="pane" animate.enter="anim-fade-up">
+            <h2 class="pane-title">Who are you sending to?</h2>
+            <div class="input-wrap">
+              <nx-icon name="search" [size]="17" />
+              <input class="input" type="search" placeholder="Search payees by name, bank or account" [value]="search()" (input)="search.set($any($event.target).value)" aria-label="Search payees" />
+            </div>
+
+            @if (favourites().length && !search()) {
+              <div class="favs">
+                <p class="sec-label">Favourites</p>
+                <div class="fav-row">
+                  @for (p of favourites(); track p.id) {
+                    <button class="fav" (click)="pick(p)">
+                      <nx-avatar [name]="p.name" [size]="52" />
+                      <span class="truncate">{{ p.nickname || p.name.split(' ')[0] }}</span>
+                    </button>
+                  }
+                  <button class="fav add" (click)="openAddPayee()">
+                    <span class="add-ring"><nx-icon name="plus" [size]="22" /></span>
+                    <span>New</span>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <p class="sec-label">All payees <span class="muted">({{ payeeList().length }})</span></p>
+            @if (payeeList().length) {
+              <div class="payees">
+                @for (p of payeeList(); track p.id) {
+                  <div class="list-row clickable payee" role="button" tabindex="0" (click)="pick(p)" (keydown.enter)="pick(p)">
+                    <nx-avatar [name]="p.name" [size]="42" />
+                    <span class="grow truncate">
+                      <span class="title truncate">{{ p.name }} @if (p.nickname) {<span class="nick">{{ p.nickname }}</span>}</span>
+                      <span class="meta truncate">{{ p.bank }} · {{ p.accountNumber | mask }}{{ p.lastPaid ? ' · Paid ' + (p.lastPaid | ago) : '' }}</span>
+                    </span>
+                    <button class="icon-btn sm star" [class.on]="p.favourite" (click)="toggleFavourite(p, $event)" [attr.aria-label]="p.favourite ? 'Remove from favourites' : 'Add to favourites'" [nxTooltip]="p.favourite ? 'Unfavourite' : 'Favourite'">
+                      <nx-icon name="star" [size]="16" />
+                    </button>
+                    <nx-icon name="chevron-right" [size]="18" class="muted" />
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty">
+                <span class="icon-tile"><nx-icon name="users" [size]="22" /></span>
+                <strong>No payees match "{{ search() }}"</strong>
+                <button class="btn btn-secondary btn-sm" (click)="openAddPayee()"><nx-icon name="user-plus" [size]="16" /> Add a new payee</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- 2 · Amount & mode -->
+        @case (1) {
+          @if (payee(); as p) {
+            <div class="pane" animate.enter="anim-fade-up">
+              <div class="to-chip">
+                <nx-avatar [name]="p.name" [size]="40" />
+                <span class="grow truncate">
+                  <span class="title truncate">{{ p.name }}</span>
+                  <span class="meta truncate">{{ p.bank }} · {{ p.accountNumber | mask }} · {{ p.ifsc }}</span>
+                </span>
+                <button class="btn btn-ghost btn-sm" (click)="go(0)">Change</button>
+              </div>
+
+              @if (isNewPayee()) {
+                <div class="callout warn"><nx-icon name="clock" [size]="18" /><span>New payee: you can send up to ₹50,000 in the first 24 hours. This protects you if the payee was added by someone else.</span></div>
+              }
+
+              <div class="amount-box" [class.invalid]="touched() && amountError()">
+                <span class="rupee">₹</span>
+                <input class="input input-amount" inputmode="decimal" placeholder="0" [value]="amount() ?? ''" (input)="setAmount($event)" (blur)="touched.set(true)" aria-label="Amount" />
+              </div>
+              <div class="quick">
+                @for (q of quick; track q) {
+                  <button class="chip" [class.active]="amount() === q" (click)="setQuick(q)">₹{{ q.toLocaleString('en-IN') }}</button>
+                }
+              </div>
+              @if (touched() && amountError()) {
+                <p class="err" role="alert"><nx-icon name="circle-alert" [size]="15" /> {{ amountError() }}</p>
+              }
+
+              <label class="field">
+                <span class="label">Pay from</span>
+                <select class="select" [value]="fromId()" (change)="fromId.set($any($event.target).value)">
+                  @for (a of store.liquidAccounts(); track a.id) {
+                    <option [value]="a.id">{{ a.name }} ••••{{ a.number.slice(-4) }} · Bal ₹{{ a.balance.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</option>
+                  }
+                </select>
+              </label>
+
+              <div class="field">
+                <span class="label">
+                  Transfer mode
+                  <span class="help-dot" tabindex="0" nxTooltip="IMPS is instant up to ₹5 lakh. NEFT has no upper limit and settles in half-hourly batches. RTGS is for ₹2 lakh and above." aria-label="About transfer modes"><nx-icon name="info" [size]="13" /></span>
+                </span>
+                <div class="modes" role="radiogroup" aria-label="Transfer mode">
+                  @for (m of modes; track m.id) {
+                    <button
+                      class="mode"
+                      role="radio"
+                      [attr.aria-checked]="mode() === m.id"
+                      [class.active]="mode() === m.id"
+                      [class.blocked]="!modeAllowed(m)"
+                      (click)="mode.set(m.id)"
+                    >
+                      <span class="mode-top">
+                        <nx-icon [name]="m.icon" [size]="16" />
+                        <strong>{{ m.name }}</strong>
+                        @if (mode() === m.id) {
+                          <nx-icon name="circle-check" [size]="16" class="tick" />
+                        }
+                      </span>
+                      <span class="mode-speed">{{ m.speed }}</span>
+                      <span class="mode-limit">{{ m.id === 'RTGS' ? 'Min ₹2 lakh' : m.id === 'IMPS' ? 'Up to ₹5 lakh' : 'No upper limit' }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <label class="field">
+                <span class="label">Note <span class="muted">(optional)</span></span>
+                <input class="input" placeholder="e.g. Rent for December" [value]="note()" (input)="setNote($event)" maxlength="50" />
+                <span class="hint">{{ note().length }}/50 · shown on both statements</span>
+              </label>
+
+              <div class="pane-foot">
+                <button class="btn btn-ghost" (click)="go(0)"><nx-icon name="arrow-left" [size]="17" /> Back</button>
+                <button class="btn btn-primary" (click)="continueToReview()" [disabled]="!amount()">Review transfer <nx-icon name="arrow-right" [size]="17" /></button>
+              </div>
+            </div>
+          }
+        }
+
+        <!-- 3 · Review -->
+        @case (2) {
+          @if (payee(); as p) {
+            <div class="pane" animate.enter="anim-fade-up">
+              <h2 class="pane-title">Review and confirm</h2>
+              @if (submitError()) {
+                <div class="callout danger" role="alert"><nx-icon name="circle-alert" [size]="18" /><span>{{ submitError() }}</span></div>
+              }
+              <div class="review">
+                <div class="review-amt">
+                  <span>You're sending</span>
+                  <strong><nx-money [value]="amount() ?? 0" [split]="true" [alwaysVisible]="true" [animate]="false" /></strong>
+                </div>
+                <div class="route">
+                  <div class="party">
+                    <span class="party-ico"><nx-icon name="landmark" [size]="18" /></span>
+                    <span class="grow truncate">
+                      <span class="meta">From</span>
+                      <span class="title truncate">{{ from()?.name }} ••••{{ from()?.number?.slice(-4) }}</span>
+                    </span>
+                  </div>
+                  <span class="route-line"><nx-icon name="arrow-down" [size]="16" /></span>
+                  <div class="party">
+                    <nx-avatar [name]="p.name" [size]="38" />
+                    <span class="grow truncate">
+                      <span class="meta">To</span>
+                      <span class="title truncate">{{ p.name }} · {{ p.bank }}</span>
+                      <span class="meta">{{ p.accountNumber | mask }} · {{ p.ifsc }}</span>
+                    </span>
+                  </div>
+                </div>
+                <dl class="dl">
+                  <div><dt>Mode</dt><dd>{{ mode() }} <button class="link-btn" (click)="go(1)">Change</button></dd></div>
+                  <div><dt>Arrives</dt><dd>{{ eta() }}</dd></div>
+                  <div><dt>Charges</dt><dd class="pos">₹0 · Free</dd></div>
+                  <div><dt>Balance after</dt><dd><nx-money [value]="(from()?.balance ?? 0) - (amount() ?? 0)" [animate]="false" /></dd></div>
+                  @if (note()) {
+                    <div><dt>Note</dt><dd>{{ note() }}</dd></div>
+                  }
+                </dl>
+              </div>
+              <div class="callout"><nx-icon name="shield" [size]="18" /><span>Check the name and account number. Transfers to the wrong account can't be reversed by the bank.</span></div>
+              <div class="pane-foot">
+                <button class="btn btn-ghost" (click)="go(1)"><nx-icon name="pencil" [size]="16" /> Edit</button>
+                <button class="btn btn-primary btn-lg" (click)="toVerify()"><nx-icon name="lock" [size]="17" /> Confirm &amp; pay</button>
+              </div>
+            </div>
+          }
+        }
+
+        <!-- 4 · Verify -->
+        @case (3) {
+          <div class="pane verify" animate.enter="anim-fade-up">
+            <span class="verify-ico"><nx-icon name="lock-keyhole" [size]="26" /></span>
+            <h2 class="pane-title">Enter your transaction PIN</h2>
+            <p class="muted center">
+              Paying <strong class="text"><nx-money [value]="amount() ?? 0" [animate]="false" [alwaysVisible]="true" /></strong> to {{ payee()?.name }} via {{ mode() }}
+            </p>
+            <nx-pin-pad [length]="4" [busy]="verifying()" (completed)="onPin($event)" label="4-digit PIN" />
+            @if (verifying()) {
+              <p class="verifying"><span class="spinner"></span> Processing securely…</p>
+            } @else if (authError()) {
+              <p class="err center" role="alert"><nx-icon name="circle-alert" [size]="15" /> {{ authError() }}</p>
+            }
+            <div class="callout brand demo"><nx-icon name="key-round" [size]="18" /><span>Demo PIN: <strong>{{ demoPin }}</strong>. Never share your real PIN with anyone, including bank staff.</span></div>
+            <button class="btn btn-ghost btn-sm" (click)="go(2)" [disabled]="verifying()">Cancel</button>
+          </div>
+        }
+
+        <!-- 5 · Done -->
+        @case (4) {
+          @if (result(); as t) {
+            <div class="pane done" animate.enter="anim-scale-in">
+              <nx-success-receipt
+                [amount]="t.amount"
+                [title]="'Sent to ' + payee()?.name"
+                [status]="mode() === 'NEFT' ? 'Transfer initiated' : 'Transfer successful'"
+                [reference]="t.reference"
+                [rows]="receiptRows()"
+              >
+                <button class="btn btn-secondary" (click)="downloadReceipt()"><nx-icon name="download" [size]="17" /> Receipt</button>
+                <button class="btn btn-secondary" (click)="viewInAccounts()"><nx-icon name="landmark" [size]="17" /> View in account</button>
+                <button class="btn btn-primary" (click)="restart()"><nx-icon name="send" [size]="17" /> New transfer</button>
+              </nx-success-receipt>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Transfer modes</h3>
+            <p class="card-sub">Limits and timings at a glance</p>
+          </div>
+        </div>
+        <div class="mode-table">
+          @for (m of modes; track m.id) {
+            <div class="mt-row">
+              <span class="icon-tile sm" [attr.data-tone]="m.id === 'IMPS' ? 'pos' : m.id === 'NEFT' ? 'info' : 'warn'"><nx-icon [name]="m.icon" [size]="16" /></span>
+              <span class="grow">
+                <span class="title">{{ m.name }} <span class="badge">{{ m.speed }}</span></span>
+                <span class="meta">{{ m.timing }}</span>
+                <span class="meta">{{ m.id === 'IMPS' ? '₹1 – ₹5,00,000 per transfer' : m.id === 'NEFT' ? '₹1 – no upper limit' : '₹2,00,000 – no upper limit' }}</span>
+              </span>
+            </div>
+          }
+        </div>
+        <p class="fine">All online transfers are free on NexaBank. Daily limit: ₹10 lakh across modes.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Recent transfers</h3>
+          </div>
+          <a class="link-btn" routerLink="/app/accounts">All <nx-icon name="chevron-right" [size]="16" /></a>
+        </div>
+        @for (t of recent(); track t.id) {
+          <button class="list-row clickable" (click)="openTxn(t)">
+            <nx-avatar [name]="t.title" [size]="36" />
+            <span class="grow truncate">
+              <span class="title truncate">{{ t.title }}</span>
+              <span class="meta truncate">{{ t.mode }} · {{ t.date | date: 'd MMM' }}</span>
+            </span>
+            <span class="num"><nx-money [value]="-t.amount" [sign]="true" [animate]="false" /></span>
+          </button>
+        } @empty {
+          <p class="muted fine">No transfers yet.</p>
+        }
+      </section>
+
+      <a class="card help" routerLink="/app/help" [queryParams]="{ article: 'failed-payment' }">
+        <span class="icon-tile sm" data-tone="info"><nx-icon name="life-buoy" [size]="16" /></span>
+        <span class="grow">
+          <span class="title">Money debited but not received?</span>
+          <span class="meta">Most reversals complete within 24 hours. Learn what to do.</span>
+        </span>
+        <nx-icon name="chevron-right" [size]="18" />
+      </a>
+    </aside>
+  </div>
+</div>
+
+<nx-txn-detail [(open)]="detailOpen" [txn]="selectedTxn()" />
+
+<!-- Add payee -->
+<nx-modal [(open)]="addOpen" title="Add a payee" subtitle="Bank account details as on their passbook or cheque" icon="user-plus" size="md" [closable]="!npBusy()">
+  <div class="np">
+    <label class="field">
+      <span class="label">Account holder name</span>
+      <input class="input" [class.invalid]="npTouched() && npErrors().name" [value]="np().name" (input)="setNp('name', $event)" placeholder="e.g. Kavya Menon" autocomplete="off" />
+      @if (npTouched() && npErrors().name) {
+        <span class="error">{{ npErrors().name }}</span>
+      }
+    </label>
+    <div class="np-row">
+      <label class="field">
+        <span class="label">Account number</span>
+        <input class="input num" inputmode="numeric" [class.invalid]="npTouched() && npErrors().account" [value]="np().account" (input)="setNp('account', $event)" placeholder="9–18 digits" autocomplete="off" />
+        @if (npTouched() && npErrors().account) {
+          <span class="error">{{ npErrors().account }}</span>
+        }
+      </label>
+      <label class="field">
+        <span class="label">Confirm account number</span>
+        <input class="input num" inputmode="numeric" [class.invalid]="npTouched() && npErrors().confirm" [value]="np().confirm" (input)="setNp('confirm', $event)" (paste)="$event.preventDefault()" placeholder="Re-enter" autocomplete="off" />
+        @if (npTouched() && npErrors().confirm) {
+          <span class="error">{{ npErrors().confirm }}</span>
+        } @else if (np().confirm && np().confirm === np().account) {
+          <span class="hint pos"><nx-icon name="check" [size]="13" /> Numbers match</span>
+        }
+      </label>
+    </div>
+    <label class="field">
+      <span class="label">
+        IFSC
+        <span class="help-dot" tabindex="0" nxTooltip="An 11-character branch code printed on cheques, like HDFC0000240. Try SBIN0004391 or ICIC0000045." aria-label="What is IFSC?"><nx-icon name="info" [size]="13" /></span>
+      </span>
+      <input class="input num" [class.invalid]="npTouched() && npErrors().ifsc" [value]="np().ifsc" (input)="setNp('ifsc', $event)" placeholder="e.g. HDFC0000240" autocomplete="off" />
+      @if (ifscBank()) {
+        <span class="ifsc-ok" animate.enter="anim-fade-up"><nx-icon name="badge-check" [size]="16" /> {{ ifscBank() }} · branch verified</span>
+      } @else if (npTouched() && npErrors().ifsc) {
+        <span class="error">{{ npErrors().ifsc }}</span>
+      } @else if (np().ifsc.length === 11 && ifscBank() === '') {
+        <span class="error">We could not find this bank. Check the IFSC.</span>
+      }
+    </label>
+    <label class="field">
+      <span class="label">Nickname <span class="muted">(optional)</span></span>
+      <input class="input" [value]="np().nickname" (input)="setNp('nickname', $event)" placeholder="e.g. Flatmate" maxlength="20" />
+    </label>
+    <label class="check">
+      <input type="checkbox" [checked]="np().favourite" (change)="toggleNpFav()" />
+      Add to favourites
+    </label>
+    <div class="callout"><nx-icon name="clock" [size]="18" /><span>For your safety, new payees can receive up to ₹50,000 in the first 24 hours.</span></div>
+  </div>
+  <footer modal-footer>
+    <button class="btn btn-ghost" (click)="addOpen.set(false)" [disabled]="npBusy()">Cancel</button>
+    <button class="btn btn-primary" (click)="savePayee()" [disabled]="npBusy()">
+      @if (npBusy()) {
+        <span class="spinner"></span> Verifying…
+      } @else {
+        Save &amp; continue
+      }
+    </button>
+  </footer>
+</nx-modal>

@@ -20,7 +20,7 @@ A premium, next-generation digital banking **frontend** built with the latest An
 | Persistence | LocalStorage (theme, language, onboarding progress, session, banking data) |
 | Backend (later) | Spring Boot REST API + MySQL, plugged in behind the `BankingApi` abstraction |
 
-**Demo login:** `aarav.sharma@nexamail.in` / `Nexa@2026` · OTP `246810`
+**Demo login:** `aarav.sharma@example.com` / `Nexa@2026` · OTP `246810`
 
 ---
 
@@ -112,7 +112,7 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 - **Login:** email and password, show/hide password, "use demo account", OTP step with auto-advancing 6-box input, error states.
 - **Register:** 4 steps (personal details → contact → OTP → password with a strength meter) with live validation and a success screen.
 - Pricing tiers link to register with the plan pre-selected; "Try the live demo" signs in as the demo user in one click.
-- Demo login: `aarav.sharma@nexamail.in` / `Nexa@2026`, OTP `246810`.
+- Demo login: `aarav.sharma@example.com` / `Nexa@2026`, OTP `246810`.
 
 **Done when:** a new user can register, log in and land on the dashboard.
 
@@ -135,13 +135,29 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 
 **Done when:** every widget is driven by the store and updates after a transfer or payment.
 
-### Phase 6 — Money movement ⏳
+### Phase 6 — Money movement ✅
 - **Accounts:** account switcher, details (account number shown on request, copy, IFSC tooltip), statements downloadable as CSV, full transaction list with search and filters, transaction detail and receipt, Fixed Deposit view.
 - **Transfers:** guided 5-step flow (recipient → amount and mode → review → authenticate → success receipt), add-payee form with IFSC lookup, an IMPS/NEFT/RTGS explainer with limits and timings, and validation including insufficient-balance errors.
 - **UPI:** UPI ID and QR, pay to UPI ID or contact, mock QR scanner, request money, UPI PIN pad, UPI Lite, recent UPI activity.
 - **Bill payments:** category grid, saved billers with due/overdue status, fetch bill → pay flow, AutoPay toggles, add-biller flow, mobile recharge.
 
 **Done when:** each flow changes balances, adds transactions and notifications, and shows a receipt.
+
+**Deep links:**
+
+| Page | Link | What it does |
+|---|---|---|
+| Accounts | `?account=<id>` | Selects that account |
+| Accounts | `?txn=<id>` | Opens that transaction |
+| Accounts | `?add=1` | Opens Add money |
+| Transfers | `?payee=<id>&amount=<n>` | Pre-fills the transfer |
+| UPI | `?to=<upiId>` | Starts a payment to that UPI ID |
+| UPI | `?scan=1` | Opens the QR scanner |
+| Bills | `?pay=<billerId>` | Starts paying that biller |
+| Bills | `?add=<category>` | Opens Add biller for that category |
+| Bills | `?recharge=1` | Opens mobile recharge |
+
+Each page clears the link from the address bar once it has acted on it.
 
 ### Phase 7 — Cards & savings ⏳
 - **Cards:**
