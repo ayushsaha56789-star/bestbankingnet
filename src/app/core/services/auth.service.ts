@@ -18,7 +18,7 @@ export interface RegisteredUser {
   password: string;
 }
 
-export const DEMO_CREDENTIALS = { email: 'aarav.sharma@nexamail.in', password: 'Nexa@2026', otp: '246810' };
+export const DEMO_CREDENTIALS = { email: 'aarav.sharma@nexamail.in', password: 'Nexa@2026', otp: '246810', pin: '1234' };
 
 /**
  * Mock authentication. On a real backend `login` would POST to

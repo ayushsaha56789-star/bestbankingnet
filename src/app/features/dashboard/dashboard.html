@@ -323,39 +323,4 @@
 </div>
 
 <!-- ── Transaction detail ── -->
-<nx-modal [(open)]="detailOpen" [title]="selected()?.title ?? ''" [subtitle]="selected()?.subtitle ?? ''" [icon]="selected() ? categoryIcon(selected()!.category) : null" size="sm">
-  @if (selected(); as t) {
-    <div class="tx-amount" [class.pos]="t.type === 'credit'">
-      <nx-money [value]="t.type === 'credit' ? t.amount : -t.amount" [sign]="true" [split]="true" [animate]="false" />
-      <span class="badge" [class.success]="t.status === 'success'" [class.warn]="t.status === 'pending'" [class.danger]="t.status === 'failed'">
-        <nx-icon [name]="t.status === 'success' ? 'circle-check' : t.status === 'pending' ? 'clock' : 'circle-x'" [size]="12" />
-        {{ t.status === 'success' ? 'Successful' : t.status === 'pending' ? 'Pending' : 'Failed' }}
-      </span>
-    </div>
-    <dl class="tx-details">
-      <div><dt>Date</dt><dd>{{ t.date | date: 'd MMM y, h:mm a' }}</dd></div>
-      <div><dt>Category</dt><dd>{{ categories[t.category].label }}</dd></div>
-      <div><dt>Mode</dt><dd>{{ t.mode }}</dd></div>
-      @if (selectedAccount(); as a) {
-        <div><dt>Account</dt><dd>{{ a.name }} {{ a.number | mask }}</dd></div>
-      }
-      <div>
-        <dt>Reference</dt>
-        <dd class="ref"><span class="num">{{ t.reference }}</span><button class="icon-btn sm" (click)="copyRef(t.reference)" aria-label="Copy reference"><nx-icon name="copy" [size]="15" /></button></dd>
-      </div>
-      @if (t.note) {
-        <div><dt>Note</dt><dd>{{ t.note }}</dd></div>
-      }
-    </dl>
-  }
-  <footer modal-footer class="tx-foot">
-    @if (selected(); as t) {
-      <button class="btn btn-ghost btn-sm" (click)="reportIssue()"><nx-icon name="life-buoy" [size]="16" /> Report issue</button>
-      <span class="grow"></span>
-      <button class="btn btn-secondary btn-sm" (click)="downloadReceipt(t)"><nx-icon name="download" [size]="16" /> Receipt</button>
-      @if (t.type === 'debit') {
-        <button class="btn btn-primary btn-sm" (click)="repeat(t)"><nx-icon name="repeat" [size]="16" /> Pay again</button>
-      }
-    }
-  </footer>
-</nx-modal>
+<nx-txn-detail [(open)]="detailOpen" [txn]="selected()" />

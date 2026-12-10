@@ -104,13 +104,15 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 
 **Done when:** every component works in both themes and at every screen size.
 
-### Phase 3 — Public screens 🔄
+### Phase 3 — Public screens ✅
 - **Landing page:**
   - hero with a floating card stack and live-looking app preview
   - feature sections and a security section
   - testimonials, pricing tiers, FAQ and footer
 - **Login:** email and password, show/hide password, "use demo account", OTP step with auto-advancing 6-box input, error states.
 - **Register:** 4 steps (personal details → contact → OTP → password with a strength meter) with live validation and a success screen.
+- Pricing tiers link to register with the plan pre-selected; "Try the live demo" signs in as the demo user in one click.
+- Demo login: `aarav.sharma@nexamail.in` / `Nexa@2026`, OTP `246810`.
 
 **Done when:** a new user can register, log in and land on the dashboard.
 
@@ -132,8 +134,6 @@ Status: ✅ done · 🔄 in progress · ⏳ planned
 - Getting-started checklist and a Nexa AI insight card.
 
 **Done when:** every widget is driven by the store and updates after a transfer or payment.
-
-_Note: until Phase 3 ships the real login, the landing and login pages carry a temporary "Enter the demo" button that signs in as the demo user._
 
 ### Phase 6 — Money movement ⏳
 - **Accounts:** account switcher, details (account number shown on request, copy, IFSC tooltip), statements downloadable as CSV, full transaction list with search and filters, transaction detail and receipt, Fixed Deposit view.

@@ -18,7 +18,7 @@ import { TooltipDirective } from '../../shared/directives/tooltip.directive';
 import { AgoPipe, MaskPipe } from '../../shared/pipes/inr.pipe';
 import { BankCardVisual } from '../../shared/ui/bank-card';
 import { Icon } from '../../shared/ui/icon';
-import { Modal } from '../../shared/ui/modal';
+import { TxnDetail } from '../../shared/ui/txn-detail';
 import { Money } from '../../shared/ui/money';
 
 const ACCOUNT_LABEL: Record<AccountType, string> = {
@@ -55,7 +55,7 @@ interface QuickAction {
 
 @Component({
   selector: 'nx-dashboard',
-  imports: [RouterLink, TranslatePipe, Icon, Money, BankCardVisual, BarChart, DonutChart, ProgressRing, Sparkline, Modal, AgoPipe, MaskPipe, TooltipDirective, DatePipe, TitleCasePipe],
+  imports: [RouterLink, TranslatePipe, Icon, Money, BankCardVisual, BarChart, DonutChart, ProgressRing, Sparkline, TxnDetail, AgoPipe, MaskPipe, TooltipDirective, DatePipe, TitleCasePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,10 +217,6 @@ export default class DashboardPage {
   // ── Transaction detail ──
   protected readonly selected = signal<Transaction | null>(null);
   protected readonly detailOpen = signal(false);
-  protected readonly selectedAccount = computed(() => {
-    const t = this.selected();
-    return t ? this.store.accounts().find((a) => a.id === t.accountId) : undefined;
-  });
 
   protected categoryIcon(c: CategoryId): string {
     return CATEGORIES[c]?.icon ?? 'wallet';
@@ -281,45 +277,6 @@ export default class DashboardPage {
   protected openTxn(t: Transaction): void {
     this.selected.set(t);
     this.detailOpen.set(true);
-  }
-
-  protected repeat(t: Transaction): void {
-    this.detailOpen.set(false);
-    const payee = this.store.payees().find((p) => p.name === t.title);
-    this.router.navigate(['/app/transfers'], { queryParams: payee ? { payee: payee.id, amount: t.amount } : { amount: t.amount } });
-  }
-
-  protected async copyRef(ref: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(ref);
-    } catch {
-      /* ignore */
-    }
-    this.toast.success('Reference copied', ref);
-  }
-
-  protected downloadReceipt(t: Transaction): void {
-    const lines = [
-      'NexaBank: Transaction receipt',
-      '',
-      `Description : ${t.title}`,
-      `Details     : ${t.subtitle}`,
-      `Amount      : ${t.type === 'credit' ? '+' : '-'}INR ${t.amount.toFixed(2)}`,
-      `Date        : ${new Date(t.date).toLocaleString('en-IN')}`,
-      `Mode        : ${t.mode}`,
-      `Status      : ${t.status}`,
-      `Reference   : ${t.reference}`,
-    ];
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `NexaBank-receipt-${t.reference}.txt` });
-    a.click();
-    URL.revokeObjectURL(url);
-    this.toast.success('Receipt downloaded');
-  }
-
-  protected reportIssue(): void {
-    this.detailOpen.set(false);
-    this.router.navigate(['/app/help'], { queryParams: { article: 'failed-payment' } });
   }
 
   protected openChecklist(item: ChecklistItem): void {

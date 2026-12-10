@@ -1,0 +1,412 @@
+<!-- ── Navigation ── -->
+<header class="nav" [class.scrolled]="scrolled() || menuOpen()">
+  <div class="wrap nav-inner">
+    <a href="#top" (click)="toTop($event)" aria-label="NexaBank home"><nx-logo [size]="34" /></a>
+    <nav class="links" aria-label="Sections">
+      @for (n of nav; track n.id) {
+        <a [href]="'#' + n.id" (click)="go($event, n.id)">{{ n.label }}</a>
+      }
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" (click)="toggleTheme($event)" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        <nx-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="19" />
+      </button>
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary btn-sm" routerLink="/app/dashboard">Dashboard <nx-icon name="arrow-right" [size]="16" /></a>
+      } @else {
+        <a class="btn btn-ghost btn-sm hide-sm" routerLink="/login">Log in</a>
+        <a class="btn btn-primary btn-sm hide-sm" routerLink="/register">Open account</a>
+      }
+      <button class="icon-btn menu-btn" (click)="menuOpen.update((v) => !v)" [attr.aria-expanded]="menuOpen()" aria-label="Menu">
+        <nx-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="20" />
+      </button>
+    </div>
+  </div>
+  @if (menuOpen()) {
+    <div class="mobile-menu" animate.enter="menu-in" animate.leave="menu-out">
+      @for (n of nav; track n.id) {
+        <a [href]="'#' + n.id" (click)="go($event, n.id)">{{ n.label }} <nx-icon name="chevron-right" [size]="18" /></a>
+      }
+      @if (!auth.isLoggedIn()) {
+        <div class="mm-actions">
+          <a class="btn btn-secondary" routerLink="/login">Log in</a>
+          <a class="btn btn-primary" routerLink="/register">Open account</a>
+        </div>
+      }
+    </div>
+  }
+</header>
+
+<main id="top">
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="hero-grid"></span>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <a class="announce" href="#ai" (click)="go($event, 'ai')">
+          <span class="tag">New</span> Nexa AI now explains your spending <nx-icon name="arrow-right" [size]="14" />
+        </a>
+        <h1>Banking that moves at the speed of <span class="gradient-text">you.</span></h1>
+        <p class="sub">Instant UPI, cards you control, smart savings and an AI money coach, all in one beautifully simple app. Zero balance. Zero hidden fees.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" [routerLink]="cta().link">{{ cta().label }} <nx-icon name="arrow-right" [size]="18" /></a>
+          <button class="btn btn-secondary btn-lg" (click)="tryDemo()" [disabled]="demoBusy()">
+            @if (demoBusy()) {
+              <span class="spinner"></span> Opening demo…
+            } @else {
+              <nx-icon name="circle-play" [size]="18" /> Try the live demo
+            }
+          </button>
+        </div>
+        <div class="trust">
+          <div class="avatars" aria-hidden="true">
+            @for (t of testimonials; track t.name) {
+              <span [style.background]="t.grad">{{ t.initials }}</span>
+            }
+            <span class="more">+2M</span>
+          </div>
+          <div>
+            <div class="stars" aria-label="Rated 4.9 out of 5">
+              @for (s of [1, 2, 3, 4, 5]; track s) {
+                <nx-icon name="star" [size]="14" />
+              }
+              <b>4.9</b>
+            </div>
+            <small>Loved by 2.4 million Indians</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="p-top">
+              <span class="p-av">AS</span>
+              <span class="grow"><small>Good evening</small><b>Aarav</b></span>
+              <nx-icon name="bell" [size]="16" />
+            </div>
+            <div class="p-balance">
+              <small>Total balance</small>
+              <b>₹6,08,830<span>.95</span></b>
+              <span class="p-delta"><nx-icon name="trending-up" [size]="12" /> +₹99,163 this month</span>
+              <svg viewBox="0 0 200 50" preserveAspectRatio="none" class="p-spark">
+                <defs>
+                  <linearGradient id="lp-spark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity=".35" />
+                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 42 C30 40 40 30 70 32 S110 20 130 22 S170 8 200 6 L200 50 L0 50Z" fill="url(#lp-spark)" />
+                <path d="M0 42 C30 40 40 30 70 32 S110 20 130 22 S170 8 200 6" fill="none" stroke="#fff" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="p-actions">
+              @for (a of [['send', 'Send'], ['scan-line', 'Scan'], ['receipt', 'Bills'], ['plus', 'Add']]; track a[0]) {
+                <span><i><nx-icon [name]="a[0]" [size]="15" /></i>{{ a[1] }}</span>
+              }
+            </div>
+            <div class="p-list">
+              <small class="p-label">Recent</small>
+              <div class="p-row"><i class="c1"><nx-icon name="arrow-down-left" [size]="14" /></i><span class="grow"><b>Salary</b><small>Today</small></span><b class="pos">+₹1,26,480</b></div>
+              <div class="p-row"><i class="c2"><nx-icon name="shopping-basket" [size]="14" /></i><span class="grow"><b>Fresh Basket</b><small>UPI · Yesterday</small></span><b>−₹652</b></div>
+              <div class="p-row"><i class="c3"><nx-icon name="zap" [size]="14" /></i><span class="grow"><b>Electricity</b><small>AutoPay · 8 Dec</small></span><b>−₹2,044</b></div>
+            </div>
+          </div>
+        </div>
+        <nx-bank-card class="hero-card" [card]="cards[0]" [tilt]="false" />
+        <div class="float-chip fc1">
+          <span class="fi pos"><nx-icon name="check" [size]="15" /></span>
+          <span><small>UPI payment</small><b>₹240 paid to Ramesh Tea Stall</b></span>
+        </div>
+        <div class="float-chip fc2">
+          <svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" /><circle cx="18" cy="18" r="15" class="fg" /></svg>
+          <span><small>Goa trip fund</small><b>82% saved</b></span>
+        </div>
+        <div class="float-chip fc3">
+          <span class="fi brand"><nx-icon name="sparkles" [size]="15" /></span>
+          <span><small>Nexa AI</small><b>You saved ₹3,200 on food</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Stats ── -->
+  <section class="wrap stats" aria-label="NexaBank in numbers">
+    @for (s of stats; track s.label; let i = $index) {
+      <div class="stat" [nxReveal]="i * 80">
+        <b>{{ s.value }}</b>
+        <span>{{ s.label }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- ── Features ── -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head" nxReveal>
+        <span class="kicker">Features</span>
+        <h2>One app. Every part of your money.</h2>
+        <p>Pay, save, spend and plan without juggling five different apps.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile t-upi" nxReveal>
+          <span class="t-icon" style="background: var(--grad-ocean)"><nx-icon name="indian-rupee" [size]="22" /></span>
+          <h3>Instant UPI, every time</h3>
+          <p>Pay any UPI ID, phone number or QR code in under two seconds. Split bills and request money in a tap.</p>
+          <div class="upi-demo">
+            <div class="qr">
+              @for (c of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]; track c) {
+                <i [class.on]="(c * 7) % 3 !== 0 || c === 1 || c === 5 || c === 21 || c === 25"></i>
+              }
+            </div>
+            <div class="upi-info">
+              <small>Your UPI ID</small>
+              <b>aarav&#64;nexa</b>
+              <span class="badge success"><nx-icon name="zap" [size]="12" /> Paid in 1.4s</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile t-analytics" [nxReveal]="80">
+          <span class="t-icon" style="background: var(--grad-brand)"><nx-icon name="chart-column" [size]="22" /></span>
+          <h3>See where it all goes</h3>
+          <p>Automatic categories and monthly trends, with no spreadsheets.</p>
+          <div class="mini-bars" aria-hidden="true">
+            @for (h of [42, 64, 50, 78, 58, 88]; track $index) {
+              <i [style.height.%]="h"></i>
+            }
+          </div>
+        </article>
+
+        <article class="tile t-cards" [nxReveal]="160">
+          <span class="t-icon" style="background: linear-gradient(135deg,#475569,#0f172a)"><nx-icon name="credit-card" [size]="22" /></span>
+          <h3>Cards you control</h3>
+          <p>Freeze, set limits and switch online or international use on and off instantly.</p>
+          <ul class="toggles" aria-hidden="true">
+            <li>Online payments <span class="tg on"></span></li>
+            <li>International <span class="tg"></span></li>
+            <li>Contactless <span class="tg on"></span></li>
+          </ul>
+        </article>
+
+        <article class="tile t-goals" [nxReveal]="80">
+          <span class="t-icon" style="background: var(--grad-mint)"><nx-icon name="piggy-bank" [size]="22" /></span>
+          <h3>Savings goals that fill themselves</h3>
+          <p>Round-ups and auto-save rules move spare change into your goals.</p>
+          <div class="goal-rows" aria-hidden="true">
+            <div><span>Japan trip 2027</span><span class="bar"><i style="width: 41%"></i></span><b>41%</b></div>
+            <div><span>Emergency fund</span><span class="bar"><i style="width: 73%; background: var(--grad-mint)"></i></span><b>73%</b></div>
+          </div>
+        </article>
+
+        <article class="tile t-bills" [nxReveal]="160">
+          <span class="t-icon" style="background: var(--grad-sunset)"><nx-icon name="receipt" [size]="22" /></span>
+          <h3>Bills on autopilot</h3>
+          <p>Electricity, broadband, mobile and more. Get reminders, or switch on AutoPay and forget about them.</p>
+          <div class="bill-chip" aria-hidden="true"><nx-icon name="calendar-clock" [size]="16" /> Broadband · due in 3 days <span class="badge brand">AutoPay</span></div>
+        </article>
+
+        <article class="tile t-ai" id="ai" [nxReveal]="240">
+          <span class="t-icon ai"><nx-icon name="sparkles" [size]="22" /></span>
+          <h3>Meet Nexa, your AI money coach</h3>
+          <p>Ask anything about your money in plain English or Hindi.</p>
+          <div class="chat" aria-hidden="true">
+            <span class="bubble me">How much did I spend on food this month?</span>
+            <span class="bubble bot">₹8,805, which is <b>₹3,200 less</b> than last month. Nice work cutting down on delivery! 🎉</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ── -->
+  <section class="section alt">
+    <div class="wrap">
+      <div class="sec-head" nxReveal>
+        <span class="kicker">How it works</span>
+        <h2>From download to first payment in 2 minutes</h2>
+      </div>
+      <ol class="how">
+        @for (s of steps; track s.title; let i = $index) {
+          <li [nxReveal]="i * 120">
+            <span class="how-n">{{ i + 1 }}</span>
+            <span class="how-ic"><nx-icon [name]="s.icon" [size]="24" /></span>
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Security ── -->
+  <section class="section" id="security">
+    <div class="wrap">
+      <div class="sec-band" nxReveal>
+        <div class="band-copy">
+          <span class="kicker light">Security</span>
+          <h2>Your money is locked down tight</h2>
+          <p>Every layer of NexaBank is built to keep your money and your data safe, and to put you in control.</p>
+          <div class="sec-grid">
+            @for (s of security; track s.title) {
+              <div class="sec-item">
+                <span class="sec-ic"><nx-icon [name]="s.icon" [size]="20" /></span>
+                <b>{{ s.title }}</b>
+                <small>{{ s.text }}</small>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="shield" aria-hidden="true">
+          <span class="halo r1"></span>
+          <span class="halo r2"></span>
+          <span class="halo r3"></span>
+          <span class="shield-core"><nx-icon name="shield-check" [size]="56" /></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Testimonials ── -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head" nxReveal>
+        <span class="kicker">Loved across India</span>
+        <h2>People are switching, and staying</h2>
+      </div>
+      <div class="quotes">
+        @for (t of testimonials; track t.name; let i = $index) {
+          <figure class="quote-card" [nxReveal]="i * 100">
+            <div class="stars sm">
+              @for (s of [1, 2, 3, 4, 5]; track s) {
+                <nx-icon name="star" [size]="14" />
+              }
+            </div>
+            <blockquote>“{{ t.text }}”</blockquote>
+            <figcaption>
+              <span class="q-av" [style.background]="t.grad">{{ t.initials }}</span>
+              <span><b>{{ t.name }}</b><small>{{ t.role }}</small></span>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pricing ── -->
+  <section class="section alt" id="pricing">
+    <div class="wrap">
+      <div class="sec-head" nxReveal>
+        <span class="kicker">Pricing</span>
+        <h2>Simple plans. No surprises.</h2>
+        <div class="segmented billing" role="radiogroup" aria-label="Billing period">
+          <button role="radio" [attr.aria-checked]="!yearly()" [class.active]="!yearly()" (click)="yearly.set(false)">Monthly</button>
+          <button role="radio" [attr.aria-checked]="yearly()" [class.active]="yearly()" (click)="yearly.set(true)">Yearly <span class="save">2 months free</span></button>
+        </div>
+      </div>
+      <div class="tiers">
+        @for (t of tiers; track t.id; let i = $index) {
+          <article class="tier" [class.popular]="t.popular" [nxReveal]="i * 100">
+            @if (t.popular) {
+              <span class="pop-tag">Most popular</span>
+            }
+            <span class="tier-ic"><nx-icon [name]="t.icon" [size]="20" /></span>
+            <h3>{{ t.name }}</h3>
+            <p class="tier-blurb">{{ t.blurb }}</p>
+            <div class="price">
+              @if (t.monthly === 0) {
+                <b>Free</b><span>forever</span>
+              } @else {
+                <b>₹{{ priceOf(t).toLocaleString('en-IN') }}</b><span>/ {{ yearly() ? 'year' : 'month' }}</span>
+              }
+            </div>
+            <a class="btn btn-block" [class.btn-primary]="t.popular" [class.btn-secondary]="!t.popular" routerLink="/register" [queryParams]="{ plan: t.id }">Choose {{ t.name }}</a>
+            <ul class="tier-list">
+              @for (f of t.features; track f) {
+                <li><nx-icon name="check" [size]="16" /> {{ f }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="section" id="faq">
+    <div class="wrap faq-wrap">
+      <div class="sec-head left" nxReveal>
+        <span class="kicker">FAQ</span>
+        <h2>Questions? Answered.</h2>
+        <p>Can’t find what you need? The Help Center has step-by-step guides for everything.</p>
+        <a class="btn btn-secondary" routerLink="/app/help"><nx-icon name="life-buoy" [size]="17" /> Visit Help Center</a>
+      </div>
+      <div class="faq" [nxReveal]="100">
+        @for (f of faqs; track f.q; let i = $index) {
+          <div class="faq-item" [class.open]="openFaq() === i">
+            <button class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq() === i" [attr.aria-controls]="'faq-' + i">
+              <span class="grow">{{ f.q }}</span>
+              <span class="faq-pm"><nx-icon name="plus" [size]="18" /></span>
+            </button>
+            <div class="faq-a" [id]="'faq-' + i" role="region">
+              <div><p>{{ f.a }}</p></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Final CTA ── -->
+  <section class="wrap final" nxReveal>
+    <div class="final-card">
+      <span class="blob fb1" aria-hidden="true"></span>
+      <span class="blob fb2" aria-hidden="true"></span>
+      <h2>Your new bank is 2 minutes away.</h2>
+      <p>Join 2.4 million people who bank smarter with NexaBank. Free forever, no minimum balance.</p>
+      <div class="cta-row center">
+        <a class="btn btn-white btn-lg" [routerLink]="cta().link">{{ cta().label }} <nx-icon name="arrow-right" [size]="18" /></a>
+        <button class="btn btn-glass btn-lg" (click)="tryDemo()" [disabled]="demoBusy()"><nx-icon name="circle-play" [size]="18" /> Try the live demo</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <nx-logo [size]="32" />
+      <p>Banking, beautifully simple. Made in India for the way you actually spend, save and pay.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Product</h4>
+      @for (n of nav; track n.id) {
+        <a [href]="'#' + n.id" (click)="go($event, n.id)">{{ n.label }}</a>
+      }
+    </div>
+    <div class="foot-col">
+      <h4>Get started</h4>
+      <a routerLink="/register">Open an account</a>
+      <a routerLink="/login">Log in</a>
+      <button type="button" (click)="tryDemo()">Live demo</button>
+    </div>
+    <div class="foot-col">
+      <h4>Support</h4>
+      <a routerLink="/app/help">Help Center</a>
+      <a routerLink="/app/assistant">Ask Nexa AI</a>
+      <a href="#faq" (click)="go($event, 'faq')">FAQ</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© {{ year }} NexaBank. A fictional bank built for demonstration. No real money moves.</span>
+    <a href="#top" (click)="toTop($event)" class="to-top">Back to top <nx-icon name="arrow-up" [size]="14" /></a>
+  </div>
+</footer>
